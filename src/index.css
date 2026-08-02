@@ -128,3 +128,38 @@
 .duration-200 {
   animation-duration: 200ms;
 }
+
+.page-enter {
+  animation: page-enter 0.22s ease-out;
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter,
+  .animate-in,
+  .animate-\[shake_0\.4s_ease-in-out\] {
+    animation: none !important;
+  }
+}
+
+.device-shell {
+  width: 430px;
+  height: 932px;
+}
+
+@media (max-width: 480px) {
+  .device-shell {
+    transform: scale(calc((100vw - 2rem) / 430));
+    transform-origin: top center;
+  }
+}

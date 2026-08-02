@@ -19,6 +19,12 @@ npm run dev
 
 Open http://localhost:5173/
 
+## Live demo
+
+The prototype is deployed to GitHub Pages at **https://iamyugant.github.io/anchr/**
+
+To enable deployment after cloning, go to **Settings → Pages → Build and deployment → Source: GitHub Actions**. Pushes to `main` run the workflow in `.github/workflows/deploy.yml`.
+
 **First-time flow:** Get Started → Walkthrough → Sign up → Create PIN → Home
 
 **Returning users:** Sign in with your PIN after sign-out

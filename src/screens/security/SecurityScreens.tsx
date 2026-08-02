@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { Smartphone } from 'lucide-react'
 
 import { NavHeader } from '@/components/fintech/layout/NavHeader'
 import { ScreenBody, ScreenFooter, ScreenShell } from '@/components/fintech/layout/ScreenShell'
-import { PrimaryButton } from '@/components/fintech/ui/Primitives'
+import { EmptyState, PrimaryButton } from '@/components/fintech/ui/Primitives'
 import { routes } from '@/lib/routes'
 import { usePrototype } from '@/prototype/PrototypeProvider'
 import { useToast } from '@/prototype/ToastProvider'
@@ -36,7 +37,11 @@ export function SessionsScreen() {
         Profile information
       </p>
       {sessions.length === 0 ? (
-        <p className="px-6 py-12 text-center text-[#979c9e]">No active sessions</p>
+        <EmptyState
+          icon={<Smartphone className="size-6" strokeWidth={2} />}
+          title="No active sessions"
+          description="Devices signed in to your account will appear here."
+        />
       ) : (
         sessions.map((s) => (
           <div key={s.id} className="border-b border-[#f2f4f5] px-5 py-4">

@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { CreditCard, Plus } from 'lucide-react'
+import { CreditCard, Plus, Receipt } from 'lucide-react'
 
 import { BankCard } from '@/components/fintech/BankCard'
 import { NavHeader } from '@/components/fintech/layout/NavHeader'
 import { ScreenBody, ScreenFooter, ScreenShell } from '@/components/fintech/layout/ScreenShell'
-import { ListRow, PrimaryButton } from '@/components/fintech/ui/Primitives'
+import { EmptyState, ListRow, PrimaryButton } from '@/components/fintech/ui/Primitives'
 import { routes } from '@/lib/routes'
 import { formatBalance, usePrototype } from '@/prototype/PrototypeProvider'
 import { useToast } from '@/prototype/ToastProvider'
@@ -116,7 +116,11 @@ export function CardDetailScreen() {
           <ListRow label="Balance" value={`$${card.balance.toLocaleString()}`} />
         </>
       ) : (
-        <p className="p-8 text-center text-[#979c9e]">Card not found</p>
+        <EmptyState
+          icon={<CreditCard className="size-6" strokeWidth={2} />}
+          title="Card not found"
+          description="This card may have been removed or the link is invalid."
+        />
       )}
     </ScreenShell>
   )
@@ -128,7 +132,11 @@ export function CardMonitoringScreen() {
   return (
     <ScreenShell header={<NavHeader title="Card monitoring" backTo={routes.cards} />}>
       {transactions.length === 0 ? (
-        <p className="px-6 py-16 text-center text-[#78716C]">No transactions yet</p>
+        <EmptyState
+          icon={<Receipt className="size-6" strokeWidth={2} />}
+          title="No transactions yet"
+          description="Your card activity will show up here after your first payment."
+        />
       ) : (
         transactions.map((t) => (
           <div key={t.id} className="flex items-center justify-between border-b border-[#F5F5F4] px-5 py-4">

@@ -34,7 +34,7 @@ export function NavHeader({ title, backTo = -1, rightAction, className, onBack }
         type="button"
         aria-label="Go back"
         onClick={handleBack}
-        className="flex size-10 items-center justify-center rounded-full text-[#090a0a] transition-colors active:bg-[#f2f4f5]"
+        className="flex size-10 items-center justify-center rounded-full text-[#1C1917] transition-colors active:bg-[#F5F5F4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
       >
         <ChevronLeft className="size-6" strokeWidth={2} />
       </button>

@@ -22,7 +22,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div className="pointer-events-none absolute inset-x-0 top-14 z-[100] flex flex-col items-center gap-2 px-4">
+      <div
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        className="pointer-events-none absolute inset-x-0 top-14 z-[100] flex flex-col items-center gap-2 px-4"
+      >
         {toasts.map((t) => (
           <div
             key={t.id}
@@ -30,8 +35,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               t.type === 'error'
                 ? 'bg-red-500'
                 : t.type === 'success'
-                  ? 'bg-green-600'
-                  : 'bg-[#090a0a]/90'
+                  ? 'bg-[#059669]'
+                  : 'bg-[#1C1917]/90'
             }`}
           >
             {t.message}

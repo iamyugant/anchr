@@ -5,7 +5,7 @@ import { Bell, QrCode, Search } from 'lucide-react'
 import { BottomNavigation } from '@/components/fintech/BottomNavigation'
 import { NavHeader } from '@/components/fintech/layout/NavHeader'
 import { ScreenBody, ScreenShell } from '@/components/fintech/layout/ScreenShell'
-import { ListRow } from '@/components/fintech/ui/Primitives'
+import { EmptyState, ListRow } from '@/components/fintech/ui/Primitives'
 import { filterSearchItems, getCategoryItems, getSearchItems } from '@/lib/appNavigation'
 import { routes } from '@/lib/routes'
 import { usePrototype, formatBalance } from '@/prototype/PrototypeProvider'
@@ -41,7 +41,11 @@ export function SearchScreen() {
           />
         ))}
         {query && filtered.length === 0 && (
-          <p className="px-5 py-8 text-center text-[#78716C]">No results for &quot;{query}&quot;</p>
+          <EmptyState
+            icon={<Search className="size-6" strokeWidth={2} />}
+            title="No results"
+            description={`Nothing matched "${query}". Try a different search term.`}
+          />
         )}
       </div>
     </ScreenShell>
@@ -72,7 +76,11 @@ export function NotificationsScreen() {
   if (notifications.length === 0) {
     return (
       <ScreenShell header={<NavHeader title="Notifications" />}>
-        <p className="px-6 py-16 text-center text-[#78716C]">No notifications yet</p>
+        <EmptyState
+          icon={<Bell className="size-6" strokeWidth={2} />}
+          title="No notifications yet"
+          description="Payments, requests, and account activity will appear here."
+        />
       </ScreenShell>
     )
   }

@@ -8,15 +8,15 @@ type DeviceFrameProps = {
 
 export function DeviceFrame({ children }: DeviceFrameProps) {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[radial-gradient(ellipse_at_top,_#1a1a2e_0%,_#0f0f14_50%,_#000_100%)] p-4 sm:p-8">
-      <div className="flex flex-col items-center gap-6">
+    <div className="flex min-h-screen items-center justify-center overflow-x-hidden bg-[radial-gradient(ellipse_at_top,_#1a1a2e_0%,_#0f0f14_50%,_#000_100%)] p-4 sm:p-8">
+      <div className="flex w-full max-w-lg flex-col items-center gap-6">
         <div className="flex flex-col items-center gap-3 text-center">
           <AnchorWordmark />
           <h1 className="text-xl font-semibold text-white">Interactive Prototype</h1>
           <p className="text-xs text-white/40">iPhone 17 Pro Max · Tap to explore</p>
         </div>
 
-        <div className="relative shrink-0" style={{ width: 430, height: 932 }}>
+        <div className="device-shell relative shrink-0">
           <div className="absolute inset-0 rounded-[58px] bg-gradient-to-b from-[#3a3a3c] via-[#1c1c1e] to-[#2c2c2e] p-[3px] shadow-[0_50px_100px_-20px_rgba(0,0,0,0.8),0_0_0_1px_rgba(255,255,255,0.1)_inset]">
             <div className="absolute inset-[3px] rounded-[55px] bg-gradient-to-b from-[#1c1c1e] to-[#000]" />
 

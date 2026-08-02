@@ -4,7 +4,7 @@ import { Car, Home, Plus } from 'lucide-react'
 
 import { NavHeader } from '@/components/fintech/layout/NavHeader'
 import { ScreenBody, ScreenFooter, ScreenShell } from '@/components/fintech/layout/ScreenShell'
-import { ListRow, PrimaryButton } from '@/components/fintech/ui/Primitives'
+import { EmptyState, ListRow, PrimaryButton } from '@/components/fintech/ui/Primitives'
 import { routes } from '@/lib/routes'
 import { usePrototype } from '@/prototype/PrototypeProvider'
 import { useToast } from '@/prototype/ToastProvider'
@@ -33,7 +33,11 @@ export function CarsScreen() {
       }
     >
       {cars.length === 0 ? (
-        <p className="px-6 py-16 text-center text-[#979c9e]">No cars yet. Tap + to add one.</p>
+        <EmptyState
+          icon={<Car className="size-6" strokeWidth={2} />}
+          title="No cars yet"
+          description="Tap + to add a vehicle and manage parking or toll payments."
+        />
       ) : (
         cars.map((car) => (
           <ListRow

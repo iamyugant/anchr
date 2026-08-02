@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Check, Plus } from 'lucide-react'
+import { Check, Clock, Plus, Wallet } from 'lucide-react'
 
 import { NavHeader } from '@/components/fintech/layout/NavHeader'
 import { ScreenBody, ScreenFooter, ScreenShell } from '@/components/fintech/layout/ScreenShell'
-import { ListRow, PrimaryButton } from '@/components/fintech/ui/Primitives'
+import { EmptyState, ListRow, PrimaryButton } from '@/components/fintech/ui/Primitives'
 import {
   US_PHONE_PLACEHOLDER,
   US_PHONE_PREFIX,
@@ -40,6 +40,15 @@ function AmountForm({
   const parsed = parseFloat(amount)
   const insufficient = parsed > balance
   const canSubmit = parsed > 0 && isValidUSPhone(recipient) && (flowType === 'request' || !insufficient)
+  const [loading, setLoading] = useState(false)
+
+  const handleSubmit = async () => {
+    if (!canSubmit || loading) return
+    setLoading(true)
+    await new Promise((resolve) => setTimeout(resolve, 650))
+    const ok = onSubmit(amount, recipient)
+    if (!ok) setLoading(false)
+  }
 
   return (
     <ScreenShell variant="fixed" header={<NavHeader title={title} backTo={backTo} />}>
@@ -90,8 +99,9 @@ function AmountForm({
       <ScreenFooter>
         <PrimaryButton
           fullWidth
+          loading={loading}
           disabled={!canSubmit}
-          onClick={() => onSubmit(amount, recipient)}
+          onClick={handleSubmit}
         >
           {submitLabel}
         </PrimaryButton>
@@ -243,7 +253,11 @@ export function PendingScreen() {
   return (
     <ScreenShell header={<NavHeader title="Pending" backTo={routes.main} />}>
       {pendingRequests.length === 0 ? (
-        <p className="px-6 py-16 text-center text-[#78716C]">No pending requests</p>
+        <EmptyState
+          icon={<Clock className="size-6" strokeWidth={2} />}
+          title="No pending requests"
+          description="When someone requests money from you, it will show up here."
+        />
       ) : (
         pendingRequests.map((p) => (
           <div key={p.id} className="flex items-center justify-between border-b border-[#F5F5F4] px-5 py-4">
@@ -302,14 +316,22 @@ export function SavedPaymentsScreen() {
         />
       }
     >
-      {savedPayments.map((p) => (
-        <ListRow
-          key={p.id}
-          label={p.label}
-          value={formatUSPhoneDisplay(p.number)}
-          onClick={() => navigate(routes.pay, { state: { recipient: p.number, label: p.label } })}
+      {savedPayments.length === 0 ? (
+        <EmptyState
+          icon={<Wallet className="size-6" strokeWidth={2} />}
+          title="No saved payments"
+          description="Tap + to save a biller or recipient for quick pay."
         />
-      ))}
+      ) : (
+        savedPayments.map((p) => (
+          <ListRow
+            key={p.id}
+            label={p.label}
+            value={formatUSPhoneDisplay(p.number)}
+            onClick={() => navigate(routes.pay, { state: { recipient: p.number, label: p.label } })}
+          />
+        ))
+      )}
     </ScreenShell>
   )
 }

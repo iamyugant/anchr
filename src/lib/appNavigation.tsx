@@ -96,7 +96,7 @@ export function getSearchItems(): AppNavItem[] {
   ]
 }
 
-const CATEGORIES_SECTION = new Set([
+const CATEGORIES_SECTION = new Set<string>([
   routes.categories,
   routes.settings,
   routes.account,
