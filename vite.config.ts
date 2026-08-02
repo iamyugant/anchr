@@ -16,7 +16,7 @@ function spaFallback(): Plugin {
 }
 
 export default defineConfig({
-  base: process.env.GITHUB_PAGES ? "/anchr/" : "/",
+  base: process.env.GITHUB_PAGES === "true" ? "/anchr/" : "/",
   plugins: [react(), spaFallback()],
   resolve: {
     alias: {

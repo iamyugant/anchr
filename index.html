@@ -2,12 +2,58 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
     <title>anchr — Interactive Prototype</title>
+    <style>
+      html, body, #root {
+        min-height: 100%;
+        margin: 0;
+      }
+      body {
+        background: #0f0f14;
+        color: #fff;
+        font-family: system-ui, -apple-system, sans-serif;
+      }
+      #root:empty::after {
+        content: 'Loading anchr…';
+        display: flex;
+        min-height: 100vh;
+        align-items: center;
+        justify-content: center;
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 14px;
+      }
+      .boot-error {
+        box-sizing: border-box;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+        text-align: center;
+        gap: 0.75rem;
+      }
+      .boot-error strong { color: #fff; font-size: 18px; }
+      .boot-error p { color: rgba(255,255,255,0.65); max-width: 360px; line-height: 1.5; margin: 0; }
+      .boot-error a { color: #5eead4; }
+    </style>
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      window.addEventListener('error', function (event) {
+        if (event.target && event.target.tagName === 'SCRIPT') {
+          var root = document.getElementById('root')
+          if (!root) return
+          root.innerHTML =
+            '<div class="boot-error"><strong>Failed to load anchr</strong>' +
+            '<p>The app script could not be loaded. Hard refresh the page (Cmd+Shift+R) or open <a href=\"https://iamyugant.github.io/anchr/\">https://iamyugant.github.io/anchr/</a>.</p></div>'
+        }
+      }, true)
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

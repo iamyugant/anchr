@@ -23,7 +23,7 @@ Open http://localhost:5173/
 
 The prototype is deployed to GitHub Pages at **https://iamyugant.github.io/anchr/**
 
-To enable deployment after cloning, go to **Settings → Pages → Build and deployment → Source: GitHub Actions**. Pushes to `main` run the workflow in `.github/workflows/deploy.yml`.
+Use the full `/anchr/` URL (not `iamyugant.github.io` alone). If the page looks empty, hard refresh with **Cmd+Shift+R** (Mac) or **Ctrl+Shift+R** (Windows).
 
 **First-time flow:** Get Started → Walkthrough → Sign up → Create PIN → Home
 

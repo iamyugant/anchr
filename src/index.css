@@ -85,10 +85,13 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground min-h-full;
   }
   html {
-    @apply font-sans;
+    @apply font-sans min-h-full;
+  }
+  #root {
+    min-height: 100%;
   }
 
   /* anchr brand tokens */
@@ -135,11 +138,9 @@
 
 @keyframes page-enter {
   from {
-    opacity: 0;
     transform: translateX(8px);
   }
   to {
-    opacity: 1;
     transform: translateX(0);
   }
 }

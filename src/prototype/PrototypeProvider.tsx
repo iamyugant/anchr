@@ -133,13 +133,17 @@ const defaultState: PrototypeState = {
 }
 
 function loadState(): PrototypeState {
-  const saved = localStorage.getItem(STORAGE_KEY) ?? sessionStorage.getItem('fintech-prototype')
-  if (saved) {
-    try {
-      return { ...defaultState, ...JSON.parse(saved) }
-    } catch {
-      return defaultState
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY) ?? sessionStorage.getItem('fintech-prototype')
+    if (saved) {
+      try {
+        return { ...defaultState, ...JSON.parse(saved) }
+      } catch {
+        return defaultState
+      }
     }
+  } catch {
+    // localStorage blocked (private mode, etc.)
   }
   return defaultState
 }
@@ -172,7 +176,11 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
 
   const persist = useCallback((next: PrototypeState) => {
     setState(next)
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(serializeState(next)))
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(serializeState(next)))
+    } catch {
+      // Ignore quota / private-mode write failures for the prototype demo.
+    }
   }, [])
 
   const value = useMemo<PrototypeContextValue>(
