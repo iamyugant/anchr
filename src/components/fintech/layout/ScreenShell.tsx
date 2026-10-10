@@ -10,6 +10,7 @@ type ScreenShellProps = {
   footer?: ReactNode
   header?: ReactNode
   hideStatusBar?: boolean
+  onClick?: () => void
   /** fixed = header/footer pinned, body scrolls; scroll = whole page scrolls; centered = flex center (success states) */
   variant?: 'fixed' | 'scroll' | 'centered'
 }
@@ -21,10 +22,12 @@ export function ScreenShell({
   footer,
   header,
   hideStatusBar = false,
+  onClick,
   variant = 'scroll',
 }: ScreenShellProps) {
   return (
     <div
+      onClick={onClick}
       className={cn(
         'flex h-full min-h-0 w-full flex-col bg-white font-[Inter,sans-serif] text-[#090a0a]',
         variant === 'centered' && 'items-center justify-center',

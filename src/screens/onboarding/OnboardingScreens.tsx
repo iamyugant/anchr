@@ -87,6 +87,8 @@ export function PinPad({
   )
 }
 
+const SPLASH_AUTO_ADVANCE_MS = 2500
+
 export function SplashScreen() {
   const navigate = useNavigate()
   const { isAuthenticated, hasSeenWalkthrough } = usePrototype()
@@ -95,8 +97,21 @@ export function SplashScreen() {
     if (isAuthenticated) navigate(routes.main, { replace: true })
   }, [isAuthenticated, navigate])
 
+  const next = hasSeenWalkthrough ? routes.signIn : routes.walkthrough
+
+  // Tapping anywhere (or waiting) advances, same as "Get Started"
+  useEffect(() => {
+    const t = setTimeout(() => navigate(next), SPLASH_AUTO_ADVANCE_MS)
+    return () => clearTimeout(t)
+  }, [navigate, next])
+
   return (
-    <ScreenShell hideStatusBar variant="fixed" className="bg-[#0F766E] text-white">
+    <ScreenShell
+      hideStatusBar
+      variant="fixed"
+      className="cursor-pointer bg-[#0F766E] text-white"
+      onClick={() => navigate(next)}
+    >
       <ScreenBody className="items-center justify-center px-8">
         <AnchorLogo size="xl" variant="light" />
         <h1 className="mt-8 text-[28px] font-bold">anchr</h1>
@@ -106,7 +121,6 @@ export function SplashScreen() {
         <PrimaryButton
           fullWidth
           className="bg-white text-[#0F766E] hover:bg-white/90"
-          onClick={() => navigate(hasSeenWalkthrough ? routes.signIn : routes.walkthrough)}
         >
           Get Started
         </PrimaryButton>

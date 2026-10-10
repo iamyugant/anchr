@@ -157,10 +157,3 @@
   width: 430px;
   height: 932px;
 }
-
-@media (max-width: 480px) {
-  .device-shell {
-    transform: scale(calc((100vw - 2rem) / 430));
-    transform-origin: top center;
-  }
-}
