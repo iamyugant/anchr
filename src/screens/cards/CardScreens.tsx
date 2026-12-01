@@ -7,7 +7,7 @@ import { NavHeader } from '@/components/fintech/layout/NavHeader'
 import { ScreenBody, ScreenFooter, ScreenShell } from '@/components/fintech/layout/ScreenShell'
 import { EmptyState, ListRow, PrimaryButton } from '@/components/fintech/ui/Primitives'
 import { routes } from '@/lib/routes'
-import { formatBalance, usePrototype } from '@/prototype/PrototypeProvider'
+import { DEMO_CARD_HOLDER, formatBalance, usePrototype } from '@/prototype/PrototypeProvider'
 import { useToast } from '@/prototype/ToastProvider'
 
 export function CardsScreen() {
@@ -56,7 +56,7 @@ export function AddCardScreen() {
   const { addCard } = usePrototype()
   const { toast } = useToast()
   const [number, setNumber] = useState('')
-  const [holder, setHolder] = useState('JAMSHID TASHPULATOV')
+  const [holder, setHolder] = useState(DEMO_CARD_HOLDER)
 
   return (
     <ScreenShell variant="fixed" header={<NavHeader title="Add card" backTo={routes.cards} />}>
@@ -113,7 +113,7 @@ export function CardDetailScreen() {
           <ListRow label="Card holder" value={card.holder} />
           <ListRow label="Last 4 digits" value={card.last4} />
           <ListRow label="Expires" value={card.expires} />
-          <ListRow label="Balance" value={`$${card.balance.toLocaleString()}`} />
+          <ListRow label="Balance" value={formatBalance(card.balance)} />
         </>
       ) : (
         <EmptyState

@@ -61,6 +61,11 @@ type PrototypeContextValue = PrototypeState & {
 
 const STORAGE_KEY = 'anchr-prototype'
 
+/** Fictional demo identity shown on cards. */
+export const DEMO_CARD_HOLDER = 'ALEX MORGAN'
+/** Placeholder left over from the original UI template; migrated on load. */
+const LEGACY_CARD_HOLDER = 'JAMSHID TASHPULATOV'
+
 const defaultState: PrototypeState = {
   hasSeenWalkthrough: false,
   hasAccount: false,
@@ -88,7 +93,7 @@ const defaultState: PrototypeState = {
     {
       id: '1',
       last4: '4782',
-      holder: 'JAMSHID TASHPULATOV',
+      holder: DEMO_CARD_HOLDER,
       expires: '09/28',
       balance: 2400,
     },
@@ -137,7 +142,12 @@ function loadState(): PrototypeState {
     const saved = localStorage.getItem(STORAGE_KEY) ?? sessionStorage.getItem('fintech-prototype')
     if (saved) {
       try {
-        return { ...defaultState, ...JSON.parse(saved) }
+        const state: PrototypeState = { ...defaultState, ...JSON.parse(saved) }
+        // Returning visitors saved the template name; swap it for the demo one.
+        state.cards = state.cards.map((c) =>
+          c.holder === LEGACY_CARD_HOLDER ? { ...c, holder: DEMO_CARD_HOLDER } : c,
+        )
+        return state
       } catch {
         return defaultState
       }
@@ -293,6 +303,9 @@ export function usePrototype() {
   return ctx
 }
 
+const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
+
+/** US dollar formatting, e.g. 2400 → "$2,400.00". */
 export function formatBalance(amount: number) {
-  return `$${amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(',', ' ')}`
+  return usd.format(amount)
 }

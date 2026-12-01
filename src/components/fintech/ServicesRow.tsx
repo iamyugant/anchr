@@ -27,7 +27,9 @@ export function ServicesRow() {
   const { savedPayments } = usePrototype()
 
   return (
-    <div className="overflow-x-auto pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    // shrink-0: as an overflow container inside ScreenBody's flex column, this row
+    // could otherwise be squeezed to its padding height and clip every item.
+    <div className="shrink-0 overflow-x-auto pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       <div className="flex w-max gap-2 px-4 py-2.5">
         {savedPayments.map((service) => (
           <button
