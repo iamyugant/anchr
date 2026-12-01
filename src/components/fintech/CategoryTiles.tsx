@@ -21,7 +21,9 @@ function CategoryCard({
     <button
       type="button"
       onClick={onClick}
-      className="relative h-[82px] flex-1 overflow-hidden rounded-2xl text-left transition-transform active:scale-[0.98]"
+      // w-full: Cars sits in a block wrapper (room for its badge), where flex-1 does
+      // nothing; with only absolute children the button would collapse to 0 width.
+      className="relative h-[82px] w-full flex-1 overflow-hidden rounded-2xl text-left transition-transform active:scale-[0.98]"
       style={{ backgroundColor: color }}
     >
       <div className="absolute -right-6 -top-6 size-24 rounded-full bg-black/10" />
