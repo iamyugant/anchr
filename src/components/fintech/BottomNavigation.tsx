@@ -19,7 +19,7 @@ export function BottomNavigation() {
   return (
     <div className="sticky bottom-0 z-40 mt-auto">
       <div className="relative h-[105px]">
-        <div className="absolute inset-x-0 bottom-0 top-[29px] rounded-t-[24px] bg-white shadow-[0_-0.6px_0_0_#E7E5E4]" />
+        <div className="absolute inset-x-0 bottom-0 top-[29px] rounded-t-[24px] bg-paper shadow-[0_-0.6px_0_0_rgb(var(--c-line))]" />
         <div className="absolute bottom-5 left-0 right-0 flex items-end justify-around px-6">
           {tabs.map((tab) => {
             if (tab.primary) {
@@ -32,8 +32,8 @@ export function BottomNavigation() {
                   aria-current={active ? 'page' : undefined}
                   onClick={() => navigate(tab.path)}
                   className={cn(
-                    '-mt-7 flex size-[56px] items-center justify-center rounded-full text-white shadow-[0_8px_24px_rgba(15,118,110,0.35)] transition-transform active:scale-95',
-                    active ? 'bg-[#0D5D56]' : 'bg-[#0F766E]',
+                    '-mt-7 flex size-[56px] items-center justify-center rounded-full text-paper shadow-[0_8px_24px_rgba(23,53,58,0.35)] transition-transform active:scale-95',
+                    active ? 'bg-fir-hover' : 'bg-fir',
                   )}
                 >
                   <tab.icon className="size-6" strokeWidth={2} />
@@ -50,11 +50,11 @@ export function BottomNavigation() {
                 onClick={() => navigate(tab.path)}
                 className={cn(
                   'flex min-w-[56px] flex-col items-center gap-0.5 pb-0.5 transition-colors',
-                  active ? 'text-[#1C1917]' : 'text-[#78716C]',
+                  active ? 'text-ink' : 'text-ink-muted',
                 )}
               >
                 <tab.icon className="size-6" strokeWidth={active ? 2.5 : 2} />
-                <span className="text-[10px] font-medium">{tab.label}</span>
+                <span className="text-[11px] font-medium">{tab.label}</span>
               </button>
             )
           })}
@@ -66,7 +66,7 @@ export function BottomNavigation() {
 
 export function StatusBar() {
   return (
-    <div className="sticky top-0 z-40 flex h-11 shrink-0 items-end justify-between bg-white px-6 pb-1.5 text-[15px] font-semibold text-[#1C1917]">
+    <div className="sticky top-0 z-40 flex h-11 shrink-0 items-end justify-between bg-paper px-6 pb-1.5 text-[15px] font-semibold text-ink">
       <span>9:41</span>
       <div className="flex items-center gap-1">
         <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor" aria-hidden>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Construction of the Anchr symbol: a 68-unit coin, a 24-unit shank and stock, and an arc of radius 72 swept from 15 to 165 degrees"><rect width="256" height="256" fill="#F5F2E8"/><g fill="none" stroke="#50808E" stroke-width="1" stroke-dasharray="4 3" opacity=".9">
+<line x1="128" y1="6" x2="128" y2="246"/>
+<circle cx="128" cy="52" r="46"/><circle cx="128" cy="148" r="72"/><circle cx="128" cy="148" r="96"/>
+<line x1="40" y1="112" x2="216" y2="112"/><line x1="40" y1="148" x2="216" y2="148"/>
+<line x1="128" y1="148" x2="220.73" y2="172.85"/><line x1="128" y1="148" x2="35.27" y2="172.85"/></g>
+<g fill="#50808E"><circle cx="128" cy="52" r="2.5"/><circle cx="128" cy="148" r="2.5"/></g><g fill="#17353A"><path d="M116 80H140V218H116Z" fill="#17353A"/><path d="M104 100H152A12 12 0 0 1 164 112V112A12 12 0 0 1 152 124H104A12 12 0 0 1 92 112V112A12 12 0 0 1 104 100Z" fill="#17353A"/><path d="M209.14 169.74A84 84 0 0 1 46.86 169.74L70.04 163.53A60 60 0 0 0 185.96 163.53L209.14 169.74Z" fill="#17353A"/><path d="M217.25 171.91L208.79 138.59L177.84 161.36Z" fill="#17353A"/><path d="M38.75 171.91L47.21 138.59L78.16 161.36Z" fill="#17353A"/></g><g><path d="M162 52A34 34 0 1 1 94 52A34 34 0 1 1 162 52Z" fill="#50808E"/></g></svg>

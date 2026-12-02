@@ -26,7 +26,7 @@ export function NavHeader({ title, backTo = -1, rightAction, className, onBack }
   return (
     <header
       className={cn(
-        'relative z-10 grid h-12 shrink-0 grid-cols-[44px_1fr_44px] items-center border-b border-[#f2f4f5] bg-white px-1',
+        'relative z-10 grid h-12 shrink-0 grid-cols-[44px_1fr_44px] items-center border-b border-line/50 bg-paper px-1',
         className,
       )}
     >
@@ -34,7 +34,7 @@ export function NavHeader({ title, backTo = -1, rightAction, className, onBack }
         type="button"
         aria-label="Go back"
         onClick={handleBack}
-        className="flex size-10 items-center justify-center rounded-full text-[#1C1917] transition-colors active:bg-[#F5F5F4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
+        className="flex size-10 items-center justify-center rounded-full text-ink transition-colors active:bg-bone focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fjord"
       >
         <ChevronLeft className="size-6" strokeWidth={2} />
       </button>
@@ -57,7 +57,7 @@ export function OnboardingHeader({ step, total }: { step: number; total: number 
             key={i}
             className={cn(
               'h-1 flex-1 rounded-full transition-all duration-300',
-              i <= step ? 'bg-[#0F766E]' : 'bg-[#e5e8ea]',
+              i <= step ? 'bg-fir' : 'bg-bone',
             )}
           />
         ))}

@@ -12,7 +12,7 @@ export function HomeScreen() {
   return (
     <ScreenShell variant="fixed" footer={<BottomNavigation />}>
       <ScreenBody className="pb-6">
-        <div className="bg-white shadow-[0px_0.6px_0px_0px_#f0f1f2]">
+        <div className="bg-paper shadow-[0px_0.6px_0px_0px_rgb(var(--c-line))]">
           <BalanceHeader />
           <div className="mt-[13px]">
             <CardStack />

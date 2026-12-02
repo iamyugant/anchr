@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Smartphone } from 'lucide-react'
+import { Bell, BellOff, Smartphone } from 'lucide-react'
 
 import { NavHeader } from '@/components/fintech/layout/NavHeader'
 import { ScreenBody, ScreenFooter, ScreenShell } from '@/components/fintech/layout/ScreenShell'
@@ -25,7 +25,7 @@ export function SessionsScreen() {
             <button
               type="button"
               onClick={() => navigate(routes.paidServices)}
-              className="px-1 text-[14px] font-medium text-[#0F766E]"
+              className="px-1 text-[14px] font-medium text-fir"
             >
               Services
             </button>
@@ -33,7 +33,7 @@ export function SessionsScreen() {
         />
       }
     >
-      <p className="px-5 py-2 text-[12px] font-medium uppercase tracking-wide text-[#979c9e]">
+      <p className="px-5 py-2 text-[12px] font-medium uppercase tracking-wide text-ink-subtle">
         Profile information
       </p>
       {sessions.length === 0 ? (
@@ -44,16 +44,16 @@ export function SessionsScreen() {
         />
       ) : (
         sessions.map((s) => (
-          <div key={s.id} className="border-b border-[#f2f4f5] px-5 py-4">
+          <div key={s.id} className="border-b border-line/50 px-5 py-4">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0 flex-1">
                 <p className="font-medium">{s.device}</p>
-                <p className="mt-1 text-[12px] leading-relaxed text-[#979c9e]">{s.location}</p>
+                <p className="mt-1 text-[12px] leading-relaxed text-ink-subtle">{s.location}</p>
               </div>
               {s.active ? (
-                <span className="mt-1 size-2 shrink-0 rounded-full bg-[#0F766E]" />
+                <span className="mt-1 size-2 shrink-0 rounded-full bg-fir" />
               ) : (
-                <span className="shrink-0 text-[14px] text-[#979c9e]">{s.time}</span>
+                <span className="shrink-0 text-[14px] text-ink-subtle">{s.time}</span>
               )}
             </div>
             {s.active && (
@@ -91,19 +91,19 @@ export function PaidServicesScreen() {
               prev.map((x) => (x.id === s.id ? { ...x, paid: !x.paid } : x)),
             )
           }
-          className="mx-4 mt-3 block w-[calc(100%-2rem)] rounded-2xl border border-[#f2f4f5] p-4 text-left transition-colors active:bg-[#f9fafb]"
+          className="mx-4 mt-3 block w-[calc(100%-2rem)] rounded-2xl border border-line/50 p-4 text-left transition-colors active:bg-bone-soft"
         >
           <div className="flex items-center justify-between">
             <p className="font-medium">{s.name}</p>
             <div
-              className={`relative h-8 w-14 rounded-full transition-colors ${s.paid ? 'bg-[#0F766E]' : 'bg-[#e5e8ea]'}`}
+              className={`relative h-8 w-14 rounded-full transition-colors ${s.paid ? 'bg-fir' : 'bg-bone'}`}
             >
               <div
-                className={`absolute top-0.5 size-7 rounded-full bg-white shadow transition-transform ${s.paid ? 'translate-x-6' : 'translate-x-0.5'}`}
+                className={`absolute top-0.5 size-7 rounded-full bg-paper shadow transition-transform ${s.paid ? 'translate-x-6' : 'translate-x-0.5'}`}
               />
             </div>
           </div>
-          <p className="mt-2 text-[12px] text-[#979c9e]">Cost: {s.cost}</p>
+          <p className="mt-2 text-[12px] text-ink-subtle">Cost: {s.cost}</p>
         </button>
       ))}
     </ScreenShell>
@@ -161,14 +161,18 @@ export function SilentModeScreen() {
     <ScreenShell variant="fixed" header={<NavHeader title="Silent mode" backTo={routes.settings} />}>
       <ScreenBody className="items-center justify-center px-8 text-center">
         <div
-          className={`flex size-24 items-center justify-center rounded-full ${silentMode ? 'bg-[#0F766E]' : 'bg-[#f2f4f5]'}`}
+          className={`flex size-24 items-center justify-center rounded-full ${silentMode ? 'bg-fir' : 'bg-bone-soft'}`}
         >
-          <span className="text-4xl">{silentMode ? '🔕' : '🔔'}</span>
+          {silentMode ? (
+            <BellOff className="size-10 text-bone" strokeWidth={1.5} />
+          ) : (
+            <Bell className="size-10 text-fir" strokeWidth={1.5} />
+          )}
         </div>
         <h2 className="mt-6 text-[20px] font-bold">
           {silentMode ? 'Silent mode active' : 'Silent mode off'}
         </h2>
-        <p className="mt-2 text-[15px] leading-relaxed text-[#979c9e]">
+        <p className="mt-2 text-[15px] leading-relaxed text-ink-subtle">
           {silentMode
             ? 'Notifications are paused until you turn silent mode off.'
             : 'Pause notifications for a set time.'}

@@ -11,12 +11,12 @@ export function DeviceFrame({ children }: DeviceFrameProps) {
   const { rootRef, headerRef, scale } = usePhoneScale()
 
   return (
-    <div ref={rootRef} className="flex h-dvh items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_at_top,_#1a1a2e_0%,_#0f0f14_50%,_#000_100%)] p-4 sm:p-8">
+    <div ref={rootRef} className="flex h-dvh items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_at_top,_rgb(var(--c-fir))_0%,_rgb(var(--c-ink))_55%,_#050b0c_100%)] p-4 sm:p-8">
       <div className="flex w-full max-w-lg flex-col items-center gap-6">
         <div ref={headerRef} className="flex flex-col items-center gap-3 text-center">
           <AnchorWordmark />
-          <h1 className="text-xl font-semibold text-white">Interactive Prototype</h1>
-          <p className="text-xs text-white/40">iPhone 17 Pro Max · Tap to explore</p>
+          <h1 className="text-xl font-semibold text-paper">Interactive Prototype</h1>
+          <p className="text-xs text-paper/40">iPhone 17 Pro Max · Tap to explore</p>
         </div>
 
         <div
@@ -38,7 +38,7 @@ export function DeviceFrame({ children }: DeviceFrameProps) {
             <div className="absolute inset-[12px] overflow-hidden rounded-[46px] bg-black">
               <div className="pointer-events-none absolute left-1/2 top-[11px] z-50 h-[37px] w-[126px] -translate-x-1/2 rounded-full bg-black" />
 
-              <div className="relative h-full w-full overflow-hidden bg-white">
+              <div className="relative h-full w-full overflow-hidden bg-paper">
                 {children}
               </div>
 

@@ -29,7 +29,7 @@ export function ScreenShell({
     <div
       onClick={onClick}
       className={cn(
-        'flex h-full min-h-0 w-full flex-col bg-white font-[Inter,sans-serif] text-[#090a0a]',
+        'flex h-full min-h-0 w-full flex-col bg-paper font-[Inter,sans-serif] text-ink',
         variant === 'centered' && 'items-center justify-center',
         className,
       )}
@@ -56,7 +56,7 @@ export function ScreenFooter({ children, className }: { children: ReactNode; cla
   return (
     <div
       className={cn(
-        'shrink-0 border-t border-[#f2f4f5] bg-white px-6 pb-8 pt-4',
+        'shrink-0 border-t border-line/50 bg-paper px-6 pb-8 pt-4',
         className,
       )}
     >

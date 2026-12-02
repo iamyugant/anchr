@@ -23,7 +23,7 @@ export function QuickActions() {
           className="flex flex-col items-center gap-2 transition-opacity active:opacity-60"
         >
           <WalletActionIcon variant={action.variant} className="h-7 w-[34px]" />
-          <span className="text-[12px] leading-4 text-[#303437]">{action.label}</span>
+          <span className="text-[12px] leading-4 text-ink-soft">{action.label}</span>
         </button>
       ))}
     </div>

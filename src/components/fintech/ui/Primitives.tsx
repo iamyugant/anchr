@@ -20,9 +20,9 @@ export function PrimaryButton({
       type="button"
       disabled={disabled || loading}
       className={cn(
-        'h-[60px] rounded-[100px] bg-[#0F766E] text-[16px] font-medium text-white transition-all',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2',
-        'active:scale-[0.98] active:bg-[#0D5D56] disabled:opacity-50',
+        'h-[60px] rounded-[100px] bg-fir text-[16px] font-medium text-paper transition-all',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fjord focus-visible:ring-offset-2',
+        'active:scale-[0.98] active:bg-fir-hover disabled:opacity-50',
         fullWidth && 'w-full',
         className,
       )}
@@ -30,7 +30,7 @@ export function PrimaryButton({
     >
       {loading ? (
         <span className="inline-flex items-center gap-2">
-          <span className="size-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+          <span className="size-4 animate-spin rounded-full border-2 border-paper/30 border-t-white" />
           Processing…
         </span>
       ) : (
@@ -45,9 +45,9 @@ export function SecondaryButton({ className, children, ...props }: React.ButtonH
     <button
       type="button"
       className={cn(
-        'rounded-[12.5px] bg-[#F5F5F4] px-6 py-2 text-[14px] font-medium text-[#1C1917] transition-colors',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2',
-        'active:bg-[#E7E5E4]',
+        'rounded-[12.5px] bg-bone-soft px-6 py-2 text-[14px] font-medium text-ink transition-colors',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fjord focus-visible:ring-offset-2',
+        'active:bg-bone',
         className,
       )}
       {...props}
@@ -75,16 +75,16 @@ export function ListRow({
       type="button"
       onClick={onClick}
       className={cn(
-        'flex w-full items-center gap-3 border-b border-[#F5F5F4] px-5 py-4 text-left transition-colors',
-        'focus-visible:bg-[#FAFAF9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0F766E]',
-        'active:bg-[#FAFAF9]',
+        'flex w-full items-center gap-3 border-b border-line/50 px-5 py-4 text-left transition-colors',
+        'focus-visible:bg-bone-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-fjord',
+        'active:bg-bone-soft',
       )}
     >
       {icon && <span className="flex size-6 shrink-0 items-center justify-center">{icon}</span>}
-      <span className={cn('flex-1 text-[16px]', destructive ? 'text-red-500' : 'text-[#1C1917]')}>
+      <span className={cn('flex-1 text-[16px]', destructive ? 'text-danger' : 'text-ink')}>
         {label}
       </span>
-      {value && <span className="text-[14px] text-[#78716C]">{value}</span>}
+      {value && <span className="text-[14px] text-ink-muted">{value}</span>}
     </button>
   )
 }
@@ -92,7 +92,7 @@ export function ListRow({
 export function SectionHeader({ title, action }: { title: string; action?: React.ReactNode }) {
   return (
     <div className="flex items-center justify-between px-4 py-3">
-      <h2 className="text-[18px] text-[#1C1917]">{title}</h2>
+      <h2 className="text-[18px] text-ink">{title}</h2>
       {action}
     </div>
   )
@@ -110,12 +110,12 @@ export function EmptyState({
   return (
     <div className="flex flex-col items-center justify-center px-8 py-16 text-center">
       {icon && (
-        <div className="mb-4 flex size-14 items-center justify-center rounded-full bg-[#F0FDFA] text-[#0F766E]">
+        <div className="mb-4 flex size-14 items-center justify-center rounded-full bg-celadon-soft text-fir">
           {icon}
         </div>
       )}
-      <p className="text-[18px] font-medium text-[#1C1917]">{title}</p>
-      <p className="mt-2 max-w-[260px] text-[14px] leading-relaxed text-[#78716C]">{description}</p>
+      <p className="text-[18px] font-medium text-ink">{title}</p>
+      <p className="mt-2 max-w-[260px] text-[14px] leading-relaxed text-ink-muted">{description}</p>
     </div>
   )
 }

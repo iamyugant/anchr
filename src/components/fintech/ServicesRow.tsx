@@ -41,7 +41,7 @@ export function ServicesRow() {
             className="flex h-[70px] w-[105px] shrink-0 flex-col items-center justify-start gap-2 pt-2 transition-opacity active:opacity-60"
           >
             {service.provider === 'mobiuz' ? <MobiuzLogo /> : <BeelineLogo />}
-            <span className="text-center text-[10px] font-semibold leading-none text-[#121212]">
+            <span className="whitespace-nowrap text-center text-[11px] font-semibold leading-none text-ink">
               {formatUSPhoneDisplay(service.number)}
             </span>
           </button>
@@ -52,8 +52,8 @@ export function ServicesRow() {
           onClick={() => navigate(routes.savedPayments)}
           className="flex h-[70px] w-[105px] shrink-0 items-center justify-center transition-opacity active:opacity-60"
         >
-          <span className="flex size-[22px] items-center justify-center rounded-full border border-[#121212]">
-            <Plus className="size-3.5 text-[#121212]" strokeWidth={2} />
+          <span className="flex size-[22px] items-center justify-center rounded-full border border-ink">
+            <Plus className="size-3.5 text-ink" strokeWidth={2} />
           </span>
         </button>
       </div>
