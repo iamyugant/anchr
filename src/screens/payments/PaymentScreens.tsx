@@ -53,36 +53,36 @@ function AmountForm({
   return (
     <ScreenShell variant="fixed" header={<NavHeader title={title} backTo={backTo} />}>
       <ScreenBody className="px-6 pt-6">
-        <div className="mb-6 rounded-xl bg-[#F0FDFA] px-4 py-3">
-          <p className="text-[12px] font-medium uppercase tracking-wide text-[#78716C]">Available balance</p>
-          <p className="text-[22px] font-bold text-[#0F766E]">{formatBalance(balance)}</p>
+        <div className="mb-6 rounded-xl bg-celadon-soft px-4 py-3">
+          <p className="text-[12px] font-medium uppercase tracking-wide text-ink-muted">Available balance</p>
+          <p className="text-[22px] font-bold text-fir">{formatBalance(balance)}</p>
         </div>
 
         {state.label && (
-          <p className="mb-4 text-[14px] text-[#78716C]">
-            Paying <span className="font-medium text-[#1C1917]">{state.label}</span>
+          <p className="mb-4 text-[14px] text-ink-muted">
+            Paying <span className="font-medium text-ink">{state.label}</span>
           </p>
         )}
 
         <label className="block">
-          <span className="text-[12px] font-semibold uppercase tracking-wide text-[#78716C]">Amount</span>
+          <span className="text-[12px] font-semibold uppercase tracking-wide text-ink-muted">Amount</span>
           <div className="relative mt-2">
-            <span className="absolute left-0 top-1/2 -translate-y-1/2 text-[32px] font-bold text-[#78716C]">$</span>
+            <span className="absolute left-0 top-1/2 -translate-y-1/2 text-[32px] font-bold text-ink-muted">$</span>
             <input
               type="text"
               inputMode="decimal"
               value={amount}
               onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ''))}
               placeholder="0.00"
-              className="w-full border-b-2 border-[#E7E5E4] bg-transparent py-3 pl-8 text-[32px] font-bold outline-none focus:border-[#0F766E]"
+              className="w-full border-b-2 border-line bg-transparent py-3 pl-8 text-[32px] font-bold outline-none focus:border-fjord"
             />
           </div>
           {insufficient && (
-            <p className="mt-2 text-[13px] font-medium text-red-500">Insufficient balance</p>
+            <p className="mt-2 text-[13px] font-medium text-danger">Insufficient balance</p>
           )}
         </label>
         <label className="mt-10 block">
-          <span className="text-[12px] font-semibold uppercase tracking-wide text-[#78716C]">
+          <span className="text-[12px] font-semibold uppercase tracking-wide text-ink-muted">
             Recipient / Phone
           </span>
           <input
@@ -92,7 +92,7 @@ function AmountForm({
             value={recipient}
             onChange={(e) => setRecipient(formatUSPhoneInput(e.target.value))}
             placeholder={US_PHONE_PLACEHOLDER}
-            className="mt-2 w-full rounded-xl border border-[#E7E5E4] bg-[#FAFAF9] px-4 py-3.5 text-[18px] outline-none focus:border-[#0F766E] focus:bg-white"
+            className="mt-2 w-full rounded-xl border border-line bg-surface px-4 py-3.5 text-[18px] outline-none focus:border-fjord focus:bg-paper"
           />
         </label>
       </ScreenBody>
@@ -124,13 +124,13 @@ function SuccessScreen({
   return (
     <ScreenShell variant="fixed">
       <ScreenBody className="items-center justify-center px-8 text-center">
-        <div className="flex size-20 items-center justify-center rounded-full bg-[#F0FDFA]">
-          <Check className="size-10 text-[#0F766E]" strokeWidth={2.5} />
+        <div className="flex size-20 items-center justify-center rounded-full bg-celadon-soft">
+          <Check className="size-10 text-fir" strokeWidth={2.5} />
         </div>
         <h2 className="mt-6 text-[24px] font-bold">{title}</h2>
-        {detail && <p className="mt-2 text-[15px] text-[#78716C]">{detail}</p>}
-        <p className="mt-4 text-[14px] text-[#78716C]">
-          New balance: <span className="font-bold text-[#1C1917]">{formatBalance(balance)}</span>
+        {detail && <p className="mt-2 text-[15px] text-ink-muted">{detail}</p>}
+        <p className="mt-4 text-[14px] text-ink-muted">
+          New balance: <span className="font-bold text-ink">{formatBalance(balance)}</span>
         </p>
       </ScreenBody>
       <ScreenFooter>
@@ -260,10 +260,10 @@ export function PendingScreen() {
         />
       ) : (
         pendingRequests.map((p) => (
-          <div key={p.id} className="flex items-center justify-between border-b border-[#F5F5F4] px-5 py-4">
+          <div key={p.id} className="flex items-center justify-between border-b border-line/50 px-5 py-4">
             <div>
               <p className="text-[16px] font-medium">{p.from}</p>
-              <p className="text-[14px] text-[#78716C]">{p.status}</p>
+              <p className="text-[14px] text-ink-muted">{p.status}</p>
             </div>
             <div className="text-right">
               <p className="text-[16px] font-bold">{formatBalance(p.amount)}</p>
@@ -273,7 +273,7 @@ export function PendingScreen() {
                   acceptPending(p.id)
                   toast(`Accepted ${formatBalance(p.amount)}`, 'success')
                 }}
-                className="rounded-lg px-3 py-1.5 text-[14px] font-medium text-[#0F766E] active:bg-[#F0FDFA]"
+                className="rounded-lg px-3 py-1.5 text-[14px] font-medium text-fir active:bg-celadon-soft"
               >
                 Accept
               </button>
@@ -308,7 +308,7 @@ export function SavedPaymentsScreen() {
                 })
                 toast('Payment added', 'success')
               }}
-              className="flex size-10 items-center justify-center text-[#0F766E]"
+              className="flex size-10 items-center justify-center text-fir"
             >
               <Plus className="size-5" />
             </button>

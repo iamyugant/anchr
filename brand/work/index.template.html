@@ -1,0 +1,310 @@
+<title>Anchr Brand Kit</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: a deep-fir hero, then paper-coloured sections of specimens. The page is itself built in the brand palette (Elegant Greens + two derived anchors). */
+:root {
+  --bone: #ddd8c4; --celadon: #a3c9a8; --sage: #84b59f; --lagoon: #69a297; --fjord: #50808e;
+  --fir: #17353a; --paper: #f5f2e8; --ink: #0e1f21;
+  --bg: #f5f2e8; --surface: #fbfaf5; --fg: #0e1f21; --muted: #4a5f62; --line: #d9d4be; --accent: #17353a;
+  --good: #1f6b3a; --warn: #8a5a00; --bad: #a32323;
+  --display: "Manrope", "Helvetica Neue", Arial, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #0e1f21; --surface: #132b2f; --fg: #ddd8c4; --muted: #a6b8b2; --line: #24424a; --accent: #a3c9a8; --good: #86d6a0; --warn: #e8bf62; --bad: #f19a9a; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #0e1f21; --surface: #132b2f; --fg: #ddd8c4; --muted: #a6b8b2; --line: #24424a; --accent: #a3c9a8; --good: #86d6a0; --warn: #e8bf62; --bad: #f19a9a; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 400 1rem/1.65 var(--body); padding-block: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1080px; margin-inline: auto; }
+h1, h2, h3 { font-family: var(--display); letter-spacing: -0.02em; line-height: 1.1; margin: 0; text-wrap: balance; }
+p { margin: 0; max-width: 66ch; }
+img { display: block; max-width: 100%; height: auto; }
+code { font: 500 .85em var(--mono); background: color-mix(in srgb, var(--fg) 9%, transparent); padding: .1em .35em; border-radius: 4px; }
+.mono { font: 500 .8rem var(--mono); letter-spacing: .04em; color: var(--muted); }
+.small { font-size: .9rem; color: var(--muted); }
+a { color: var(--accent); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--fjord); outline-offset: 3px; }
+
+/* hero: full-bleed deep fir band (always dark, in both themes) */
+.band { background: var(--fir); color: var(--bone); margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); padding-inline: max(16px, env(safe-area-inset-left, 0px)); margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px); }
+.hero { max-width: 1080px; margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 3rem; align-items: center; padding-block: 4.5rem 4rem; }
+.hero h1 { font-size: clamp(2.3rem, 5.4vw, 3.8rem); font-weight: 800; color: var(--paper); }
+.hero p { margin-top: 1.2rem; font-size: 1.15rem; color: #c9d4cc; }
+.hero .mark { display: grid; place-items: center; border: 1px solid #2c5058; border-radius: 28px; padding: 3rem 2rem; background: color-mix(in srgb, var(--fir) 82%, #000); }
+.hero .mark img { width: min(100%, 380px); }
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.5rem; }
+.chips span { font: 500 .8rem var(--body); padding: .3rem .8rem; border-radius: 99px; border: 1px solid #3a6068; color: var(--bone); }
+
+section { padding-block: 4.25rem 0; }
+.head { display: grid; gap: .5rem; margin-bottom: 1.75rem; }
+.head h2 { font-size: clamp(1.6rem, 3.2vw, 2.15rem); font-weight: 800; }
+.head p { color: var(--muted); }
+h3 { font-size: 1.15rem; font-weight: 700; }
+
+.split { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 2rem; align-items: center; }
+.cons { border: 1px solid var(--line); border-radius: 20px; overflow: hidden; background: #f5f2e8; }
+.cons img { width: 100%; }
+.anat { display: grid; gap: 1rem; }
+.anat div { display: grid; grid-template-columns: 3.2rem 1fr; gap: .75rem; align-items: start; }
+.anat b { font: 800 1.6rem/1 var(--display); color: var(--fjord); }
+.anat span { color: var(--muted); font-size: .95rem; } .anat strong { color: var(--fg); display: block; font-family: var(--display); }
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; }
+.tile { border-radius: 16px; border: 1px solid var(--line); overflow: hidden; display: grid; grid-template-rows: 1fr auto; min-width: 0; background: var(--surface); }
+.stage { display: grid; place-items: center; padding: 2.25rem 1.5rem; min-height: 190px; }
+.stage img { height: 84px; width: auto; max-width: 100%; }
+.stage.tall img { height: 150px; }
+.s-paper { background: var(--paper); } .s-bone { background: var(--bone); } .s-fir { background: var(--fir); } .s-fjord { background: var(--fjord); } .s-black { background: #000; } .s-white { background: #fff; }
+.cap { padding: .8rem 1rem; border-top: 1px solid var(--line); font-size: .88rem; }
+.cap b { display: block; font-weight: 600; } .cap span { color: var(--muted); }
+
+.clear { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 1rem; }
+.clearbox { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 2.5rem 1.5rem; display: grid; place-items: center; }
+.clearbox .zone { padding: 29px; border: 1.5px dashed var(--fjord); background: repeating-linear-gradient(45deg, transparent 0 6px, color-mix(in srgb, var(--fjord) 10%, transparent) 6px 7px); }
+.clearbox .zone .inner { background: var(--paper); outline: 1px solid color-mix(in srgb, var(--fir) 30%, transparent); }
+.clearbox img { height: 88px; width: auto; }
+.box { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 1.25rem 1.4rem; display: grid; gap: .7rem; align-content: start; }
+.box ul { margin: 0; padding: 0; list-style: none; display: grid; gap: .55rem; font-size: .94rem; }
+.sizes { display: flex; gap: 2rem; align-items: end; flex-wrap: wrap; margin-top: .3rem; }
+.sizes figure { margin: 0; display: grid; gap: .4rem; font: 500 .72rem var(--mono); color: var(--muted); justify-items: start; }
+
+.sub { font-family: var(--display); font-weight: 700; margin: 2.25rem 0 .9rem; font-size: 1.05rem; }
+.swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem; }
+.sw { border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: var(--surface); min-width: 0; }
+.chip { height: 120px; }
+.sw .meta { padding: .8rem .95rem 1rem; display: grid; gap: .2rem; font-size: .85rem; }
+.sw .meta b { font-family: var(--display); font-size: 1.05rem; }
+.sw .meta code { width: fit-content; }
+.sw .meta i { font-style: normal; color: var(--fg); }
+.sw .meta span { color: var(--muted); font: 500 .7rem var(--mono); }
+.ramp { display: flex; height: 64px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); }
+.ramp div { flex: 1; }
+.share { display: flex; height: 56px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); font: 600 .78rem var(--mono); }
+.share div { display: flex; align-items: center; padding-inline: .9rem; white-space: nowrap; overflow: hidden; }
+.pairs { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: .9rem; }
+.pair { display: grid; grid-template-columns: 4.5rem 1fr; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--surface); }
+.pair .demo { display: grid; place-items: center; font: 800 1.7rem var(--display); }
+.pair .pm { padding: .7rem .9rem; display: grid; gap: .2rem; font-size: .88rem; min-width: 0; }
+.badge { display: inline-block; width: fit-content; font: 600 .72rem var(--body); padding: .15rem .55rem; border-radius: 99px; }
+.badge.ok { background: color-mix(in srgb, var(--good) 16%, transparent); color: var(--good); }
+.badge.warn { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); }
+.badge.bad { background: color-mix(in srgb, var(--bad) 16%, transparent); color: var(--bad); }
+.note { margin-top: 1.1rem; padding: 1rem 1.2rem; border-radius: 12px; background: color-mix(in srgb, var(--fjord) 12%, var(--surface)); border: 1px solid color-mix(in srgb, var(--fjord) 38%, var(--line)); font-size: .93rem; max-width: 72ch; }
+
+.type { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; }
+.spec { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 1.5rem; display: grid; gap: .75rem; align-content: start; }
+.spec .big { font-size: 3.4rem; line-height: 1; letter-spacing: -0.03em; }
+.spec.d .big { font-family: var(--display); font-weight: 800; } .spec.b .big { font-family: var(--body); font-weight: 600; }
+.spec p { color: var(--muted); font-size: .93rem; }
+.scale { display: grid; gap: .5rem; margin-top: .5rem; }
+.scale div { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; border-top: 1px solid var(--line); padding-top: .5rem; }
+.scale small { font: 500 .7rem var(--mono); color: var(--muted); white-space: nowrap; }
+
+.icons { display: flex; flex-wrap: wrap; gap: 1.75rem; align-items: end; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 1.5rem; }
+.icons figure { margin: 0; display: grid; gap: .5rem; justify-items: center; font: 500 .72rem var(--mono); color: var(--muted); }
+
+.use { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 2rem; align-items: start; }
+.ui { background: var(--paper); border: 1px solid var(--line); border-radius: 28px; padding: 1.3rem; display: grid; gap: 1rem; color: var(--ink); }
+.ui .top { display: flex; align-items: center; justify-content: space-between; }
+.ui .top img { height: 30px; width: auto; }
+.ui .av { width: 34px; height: 34px; border-radius: 50%; background: var(--fir); display: grid; place-items: center; overflow: hidden; }
+.ui .av img { height: 22px; }
+.ui .card { background: var(--fir); color: var(--bone); border-radius: 20px; padding: 1.2rem; display: grid; gap: .3rem; }
+.ui .card small { color: var(--celadon); font-weight: 500; }
+.ui .card strong { font: 800 2rem var(--display); letter-spacing: -0.02em; color: var(--paper); font-variant-numeric: tabular-nums; }
+.ui .card .tag { width: fit-content; margin-top: .5rem; background: var(--celadon); color: var(--fir); font: 600 .75rem var(--body); padding: .2rem .65rem; border-radius: 99px; }
+.ui .acts { display: grid; grid-template-columns: repeat(4, 1fr); gap: .6rem; }
+.ui .acts div { background: var(--bone); border-radius: 14px; padding: .75rem .2rem; text-align: center; font: 600 .78rem var(--body); }
+.ui .btns { display: grid; gap: .6rem; }
+.btn { display: block; text-align: center; font: 600 .95rem var(--body); padding: .85rem 1rem; border-radius: 14px; }
+.btn.p { background: var(--fir); color: var(--bone); }
+.btn.s { border: 2px solid var(--fjord); color: var(--fir); }
+.use .box h3 { font-size: 1.05rem; }
+
+.rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; }
+.box.do li, .box.dont li { padding-left: 1.5rem; position: relative; }
+.box.do li::before { content: "✓"; color: var(--good); position: absolute; left: 0; font-weight: 700; }
+.box.dont li::before { content: "✕"; color: var(--bad); position: absolute; left: 0; font-weight: 700; }
+.misuse { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .9rem; margin-top: 1rem; }
+.mis { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--surface); }
+.mis .m { display: grid; place-items: center; height: 120px; background: var(--paper); overflow: hidden; position: relative; }
+.mis .m img { height: 46px; width: auto; }
+.mis .m::after { content: "✕"; position: absolute; top: 8px; right: 10px; color: var(--bad); font-weight: 800; }
+.mis p { padding: .65rem .85rem; font-size: .82rem; color: var(--muted); }
+
+table { border-collapse: collapse; width: 100%; min-width: 600px; font-size: .9rem; }
+th, td { text-align: left; padding: .7rem 1rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 600 .72rem var(--mono); color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+.tw { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+
+footer { margin-block: 4.5rem 3rem; padding-top: 1.5rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; }
+@media (max-width: 820px) { .hero, .split, .clear, .use { grid-template-columns: 1fr; } .hero { padding-block: 2.5rem; gap: 1.75rem; } .use .ui { max-width: 360px; } }
+</style>
+
+<div class="band">
+  <header class="hero">
+    <div>
+      <h1>An anchor that holds the money</h1>
+      <p>The anchor is the steadiness. A coin takes the place of its ring: money, held steady. Built from exact circles and arcs, in a palette of leaf greens and sea blue, so it stays crisp from a 16 px favicon to a storefront sign.</p>
+      <div class="chips"><span>v2.0</span><span>Elegant Greens palette</span><span>Outlined SVG</span></div>
+    </div>
+    <div class="mark"><img src="logo/anchr-stacked-reversed.svg" alt="Anchr logo, stacked, in Bone and Celadon on Deep Fir" width="242" height="256"></div>
+  </header>
+</div>
+
+<main class="wrap">
+
+<section>
+  <div class="head"><h2>The idea and how it is drawn</h2><p>Four shapes, one weight. Nothing is hand-bent, so the mark can be rebuilt exactly from the numbers below.</p></div>
+  <div class="split">
+    <div class="cons"><img src="construction.svg" alt="Construction diagram of the symbol with its circles and axes" width="256" height="256"></div>
+    <div class="anat">
+      <div><b>1</b><span><strong>The coin</strong>A solid disc, 68 units across. It sits where an anchor's ring would be, and it is the one place the lighter colour appears.</span></div>
+      <div><b>2</b><span><strong>The shank and stock</strong>Both 24 units wide, with a fully rounded stock. The shank passes behind the coin, so the two shapes read as one object.</span></div>
+      <div><b>3</b><span><strong>The arc</strong>A 72-unit radius swept from 15° to 165°, same 24-unit weight, ending in tapered flukes. The angles are clean so the edges never look off by accident.</span></div>
+      <div><b>4</b><span><strong>The weight</strong>A single 24-unit stroke weight throughout, about a ninth of the symbol's height. The wordmark uses the same monoline logic.</span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="head"><h2>Logo set</h2><p>Every file is outlined SVG: no live text, no raster. Pick by background, not by taste.</p></div>
+  <div class="tiles">
+    <div class="tile"><div class="stage s-paper"><img src="logo/anchr-horizontal-color.svg" alt="Horizontal logo, colour" width="848" height="256"></div><div class="cap"><b>Primary, on light</b><span>anchr-horizontal-color.svg</span></div></div>
+    <div class="tile"><div class="stage s-fir"><img src="logo/anchr-horizontal-reversed.svg" alt="Horizontal logo, reversed" width="848" height="256"></div><div class="cap"><b>Primary, on dark</b><span>anchr-horizontal-reversed.svg</span></div></div>
+    <div class="tile"><div class="stage s-bone tall"><img src="logo/anchr-stacked-color.svg" alt="Stacked logo on Bone" width="242" height="256"></div><div class="cap"><b>Stacked, on Bone</b><span>anchr-stacked-color.svg</span></div></div>
+    <div class="tile"><div class="stage s-fir tall"><img src="logo/anchr-stacked-reversed.svg" alt="Stacked logo, reversed" width="242" height="256"></div><div class="cap"><b>Stacked, on dark</b><span>anchr-stacked-reversed.svg</span></div></div>
+    <div class="tile"><div class="stage s-white tall"><img src="logo/anchr-symbol-color.svg" alt="Symbol" width="256" height="256"></div><div class="cap"><b>Symbol alone</b><span>anchr-symbol-color.svg · from 16 px</span></div></div>
+    <div class="tile"><div class="stage s-fjord"><img src="logo/anchr-horizontal-white.svg" alt="All-white logo on Fjord" width="848" height="256"></div><div class="cap"><b>On Fjord or photography</b><span>anchr-horizontal-white.svg · Celadon would fall to 2.4:1 here</span></div></div>
+    <div class="tile"><div class="stage s-white"><img src="logo/anchr-horizontal-black.svg" alt="One colour black" width="848" height="256"></div><div class="cap"><b>One colour, black</b><span>anchr-*-black.svg · print, stamps, fax</span></div></div>
+    <div class="tile"><div class="stage s-black"><img src="logo/anchr-horizontal-white.svg" alt="One colour white on black" width="848" height="256"></div><div class="cap"><b>One colour, white</b><span>anchr-*-white.svg</span></div></div>
+  </div>
+</section>
+
+<section>
+  <div class="head"><h2>Clear space and size</h2><p>Keep a margin equal to one coin diameter, about a third of the symbol's height, on every side.</p></div>
+  <div class="clear">
+    <div class="clearbox"><div class="zone"><div class="inner"><img src="logo/anchr-horizontal-color.svg" alt="Logo inside its clear-space zone" width="848" height="256"></div></div></div>
+    <div class="box"><h3>Minimum size</h3>
+      <ul><li><b>Symbol:</b> 16 px digital, 8 mm print</li><li><b>Horizontal logo:</b> 96 px wide, 25 mm print</li><li><b>Smaller than that:</b> use the symbol alone</li></ul>
+      <div class="sizes">
+        <figure><img src="logo/anchr-symbol-color.svg" width="64" height="64" alt="Symbol at 64 px"><span>64</span></figure>
+        <figure><img src="logo/anchr-symbol-color.svg" width="32" height="32" alt="Symbol at 32 px"><span>32</span></figure>
+        <figure><img src="logo/anchr-symbol-color.svg" width="16" height="16" alt="Symbol at 16 px"><span>16</span></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="head"><h2>Colour</h2><p>Five colours come straight from the Elegant Greens palette. None of them is dark enough for text, so three are derived from its hue.</p></div>
+  <h3 class="sub" style="margin-top:0">From the palette</h3>
+  <div class="swatches">{{SOURCE}}</div>
+  <div class="ramp" style="margin-top:1rem" role="img" aria-label="Ramp from Bone through Celadon, Sage, Lagoon to Fjord"><div style="background:#ddd8c4"></div><div style="background:#a3c9a8"></div><div style="background:#84b59f"></div><div style="background:#69a297"></div><div style="background:#50808e"></div></div>
+  <h3 class="sub">Derived, to carry text and the anchor</h3>
+  <div class="swatches">{{DERIVED}}</div>
+  <h3 class="sub">How much of each</h3>
+  <div class="share" role="img" aria-label="About 60 percent Paper and Bone, 30 percent Deep Fir, 10 percent Fjord and Celadon">
+    <div style="flex:60;background:#f5f2e8;color:#17353a;border-right:1px solid var(--line)">60 · Paper and Bone</div>
+    <div style="flex:30;background:#17353a;color:#ddd8c4">30 · Deep Fir</div>
+    <div style="flex:10;background:#50808e"></div>
+  </div>
+  <p class="small" style="margin-top:.6rem">The last 10 % is Fjord and Celadon: the coin, one accent, one highlight.</p>
+  <h3 class="sub">Interface tokens, for the app</h3>
+  <div class="swatches">{{INTERFACE}}</div>
+  <h3 class="sub">Approved pairings, measured</h3>
+  <div class="pairs">{{PAIRS}}</div>
+  <p class="note"><b>Deep Fir does the heavy lifting.</b> Lagoon and Sage need Deep Fir behind them, and Fjord is a graphic and large-text colour only: 3.9:1 on Paper, 4.4:1 against white. Never set body copy in Celadon, Sage, Lagoon or Fjord on a light background.</p>
+</section>
+
+<section>
+  <div class="head"><h2>Typography</h2><p>The wordmark is custom-built and never retyped. Everything else uses two families.</p></div>
+  <div class="type">
+    <div class="spec d"><span class="mono">Display · Manrope 800</span><div class="big">Aa Gg</div><p>Headlines and numbers. Tight tracking, short lines, sentence case.</p>
+      <div class="scale"><div><span style="font:800 2.2rem/1 var(--display)">Hold steady</span><small>40 / 44</small></div><div><span style="font:700 1.4rem/1.1 var(--display)">Your balance</span><small>24 / 28</small></div></div></div>
+    <div class="spec b"><span class="mono">Text · Inter 400 and 600</span><div class="big">Aa Gg</div><p>Interface and body copy. This is the face the app already uses, so nothing changes in the product.</p>
+      <div class="scale"><div><span style="font:600 1rem/1.4 var(--body)">Send money to a saved payee</span><small>16 / 22</small></div><div><span style="font:400 .85rem/1.4 var(--body);color:var(--muted)">Arrives in under a minute</span><small>13 / 18</small></div></div></div>
+  </div>
+</section>
+
+<section>
+  <div class="head"><h2>App icon and web icons</h2><p>Dark tile for the app, light tile for places that sit on paper. The full set is in <code>brand/icons/</code>.</p></div>
+  <div class="icons">
+    <figure><img src="logo/anchr-app-icon.svg" width="128" height="128" alt="App icon, dark" style="border-radius:22%"><span>app icon</span></figure>
+    <figure><img src="logo/anchr-app-icon-light.svg" width="128" height="128" alt="App icon, light" style="border-radius:22%"><span>light</span></figure>
+    <figure><img src="icons/icon-192.png" width="96" height="96" alt="192 px icon"><span>192</span></figure>
+    <figure><img src="icons/apple-touch-icon.png" width="64" height="64" alt="Apple touch icon"><span>180</span></figure>
+    <figure><img src="icons/favicon-48.png" width="48" height="48" alt="48 px favicon"><span>48</span></figure>
+    <figure><img src="icons/favicon-32.png" width="32" height="32" alt="32 px favicon"><span>32</span></figure>
+    <figure><img src="icons/favicon-16.png" width="16" height="16" alt="16 px favicon"><span>16</span></figure>
+  </div>
+</section>
+
+<section>
+  <div class="head"><h2>In use</h2><p>The palette on a real screen: Deep Fir for the surface that matters, Bone for the quiet ones, Celadon for the one highlight.</p></div>
+  <div class="use">
+    <div class="ui" aria-label="Example home screen in the brand palette">
+      <div class="top"><img src="logo/anchr-horizontal-color.svg" alt="Anchr" width="848" height="256"><div class="av"><img src="logo/anchr-symbol-white.svg" alt="" width="256" height="256"></div></div>
+      <div class="card"><small>Total balance</small><strong>$2,400.00</strong><span class="tag">+ $120 this week</span></div>
+      <div class="acts"><div>Pay</div><div>Send</div><div>Request</div><div>Pending</div></div>
+      <div class="btns"><span class="btn p">Send money</span><span class="btn s">Request money</span></div>
+    </div>
+    <div class="box"><h3>Reading the example</h3>
+      <ul>
+        <li><b>Deep Fir</b> carries the balance card and the main action: Bone on Fir is 9.1:1.</li>
+        <li><b>Bone</b> holds the secondary actions, with Deep Fir text.</li>
+        <li><b>Celadon</b> appears once, as the status tag, on Deep Fir (7.1:1).</li>
+        <li><b>Fjord</b> is only a border on the secondary button, never text.</li>
+      </ul>
+      <p class="small">The shipped app uses this palette across every screen, through the interface tokens above.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="head"><h2>Using it</h2></div>
+  <div class="rules">
+    <div class="box do"><h3>Do</h3><ul>
+      <li>Use the colour logo on Paper, Bone, white and other light surfaces</li>
+      <li>Use the reversed logo on Deep Fir</li>
+      <li>Use the all-white logo on Fjord and on photography</li>
+      <li>Use one-colour black or white when only one ink is available</li></ul></div>
+    <div class="box dont"><h3>Don't</h3><ul>
+      <li>Recolour the anchor or coin outside the palette</li>
+      <li>Put the colour logo on Fjord, Lagoon or Sage</li>
+      <li>Stretch, rotate, outline, shadow or add gradients</li>
+      <li>Retype the wordmark in a font</li></ul></div>
+  </div>
+  <div class="misuse">
+    <div class="mis"><div class="m"><img src="logo/anchr-horizontal-color.svg" alt="Stretched logo" style="transform:scaleX(1.5)" width="848" height="256"></div><p>Stretched</p></div>
+    <div class="mis"><div class="m"><img src="logo/anchr-horizontal-color.svg" alt="Rotated logo" style="transform:rotate(-12deg)" width="848" height="256"></div><p>Rotated</p></div>
+    <div class="mis"><div class="m"><img src="logo/anchr-horizontal-color.svg" alt="Logo with shadow" style="filter:drop-shadow(4px 6px 3px rgba(0,0,0,.45))" width="848" height="256"></div><p>Shadow or effects</p></div>
+    <div class="mis"><div class="m" style="background:#69a297"><img src="logo/anchr-horizontal-color.svg" alt="Colour logo on Lagoon" width="848" height="256"></div><p>Colour logo on a mid-tone</p></div>
+    <div class="mis"><div class="m"><img src="logo/anchr-horizontal-color.svg" alt="Recoloured logo" style="filter:hue-rotate(150deg) saturate(2.4)" width="848" height="256"></div><p>Off-palette colour</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="head"><h2>Files</h2><p>Everything lives in <code>brand/</code> in the repository.</p></div>
+  <div class="tw"><table>
+    <thead><tr><th>Path</th><th>What it is</th></tr></thead>
+    <tbody>
+      <tr><td><code>logo/anchr-horizontal-*.svg</code></td><td>Horizontal logo: color, reversed, black, white</td></tr>
+      <tr><td><code>logo/anchr-stacked-*.svg</code></td><td>Stacked logo: color, reversed, black, white</td></tr>
+      <tr><td><code>logo/anchr-symbol-*.svg</code></td><td>Symbol alone: color, black, white</td></tr>
+      <tr><td><code>logo/anchr-wordmark-*.svg</code></td><td>Wordmark alone: color, reversed</td></tr>
+      <tr><td><code>logo/anchr-app-icon*.svg</code></td><td>App icon, dark and light tile</td></tr>
+      <tr><td><code>icons/</code></td><td>favicon.ico, 16/32/48 PNG, Apple touch icon, 192/512, maskable, manifest, head snippet</td></tr>
+      <tr><td><code>tokens.css</code></td><td>Colour custom properties</td></tr>
+      <tr><td><code>BRAND.md</code></td><td>The guidelines in text form</td></tr>
+    </tbody></table></div>
+</section>
+
+<footer><span>Anchr brand kit v2.0 · palette: Elegant Greens</span><span>Not trademark-searched. Run a search before committing to the mark.</span></footer>
+</main>

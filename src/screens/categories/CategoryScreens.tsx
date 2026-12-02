@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Car, Home, Plus } from 'lucide-react'
+import { Car, Home, Plus, Trophy } from 'lucide-react'
 
 import { NavHeader } from '@/components/fintech/layout/NavHeader'
 import { ScreenBody, ScreenFooter, ScreenShell } from '@/components/fintech/layout/ScreenShell'
@@ -24,7 +24,7 @@ export function CarsScreen() {
               type="button"
               aria-label="Add car"
               onClick={() => navigate(routes.addCar)}
-              className="flex size-10 items-center justify-center text-[#0F766E]"
+              className="flex size-10 items-center justify-center text-fir"
             >
               <Plus className="size-5" />
             </button>
@@ -44,7 +44,7 @@ export function CarsScreen() {
             key={car.id}
             label={car.name}
             value={car.plate}
-            icon={<Car className="size-5 text-[#f97316]" />}
+            icon={<Car className="size-5 text-fjord" />}
             onClick={() => navigate(`/cars/${car.id}`)}
           />
         ))
@@ -64,20 +64,20 @@ export function AddCarScreen() {
     <ScreenShell variant="fixed" header={<NavHeader title="Add car" backTo={routes.cars} />}>
       <ScreenBody className="px-6 pt-6">
         <label className="block">
-          <span className="text-[12px] font-semibold uppercase tracking-wide text-[#979c9e]">Car name</span>
+          <span className="text-[12px] font-semibold uppercase tracking-wide text-ink-subtle">Car name</span>
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="mt-2 w-full rounded-xl border border-[#e5e8ea] bg-[#f9fafb] px-4 py-3.5 text-[18px] outline-none focus:border-[#0F766E] focus:bg-white"
+            className="mt-2 w-full rounded-xl border border-line bg-surface px-4 py-3.5 text-[18px] outline-none focus:border-fjord focus:bg-paper"
             placeholder="Toyota Camry"
           />
         </label>
         <label className="mt-6 block">
-          <span className="text-[12px] font-semibold uppercase tracking-wide text-[#979c9e]">Plate number</span>
+          <span className="text-[12px] font-semibold uppercase tracking-wide text-ink-subtle">Plate number</span>
           <input
             value={plate}
             onChange={(e) => setPlate(e.target.value)}
-            className="mt-2 w-full rounded-xl border border-[#e5e8ea] bg-[#f9fafb] px-4 py-3.5 text-[18px] outline-none focus:border-[#0F766E] focus:bg-white"
+            className="mt-2 w-full rounded-xl border border-line bg-surface px-4 py-3.5 text-[18px] outline-none focus:border-fjord focus:bg-paper"
             placeholder="01 A 123 AA"
           />
         </label>
@@ -108,7 +108,7 @@ export function CarDetailScreen() {
   if (!car) {
     return (
       <ScreenShell header={<NavHeader title="Car" backTo={routes.cars} />}>
-        <p className="p-8 text-center text-[#979c9e]">Car not found</p>
+        <p className="p-8 text-center text-ink-subtle">Car not found</p>
       </ScreenShell>
     )
   }
@@ -116,11 +116,11 @@ export function CarDetailScreen() {
   return (
     <ScreenShell variant="fixed" header={<NavHeader title={car.name} backTo={routes.cars} />}>
       <ScreenBody className="items-center px-8 pt-10">
-        <div className="flex size-24 items-center justify-center rounded-3xl bg-[#fff7ed]">
-          <Car className="size-12 text-[#f97316]" />
+        <div className="flex size-24 items-center justify-center rounded-3xl bg-bone-soft">
+          <Car className="size-12 text-fjord" />
         </div>
         <h2 className="mt-6 text-[22px] font-bold">{car.name}</h2>
-        <p className="mt-2 text-[#979c9e]">{car.plate}</p>
+        <p className="mt-2 text-ink-subtle">{car.plate}</p>
       </ScreenBody>
       <ScreenFooter>
         <PrimaryButton fullWidth onClick={() => navigate(routes.pay)}>
@@ -142,7 +142,7 @@ export function HousesScreen() {
           key={house.id}
           label={house.name}
           value={house.address}
-          icon={<Home className="size-5 text-[#0F766E]" />}
+          icon={<Home className="size-5 text-fir" />}
           onClick={() => navigate(routes.pay)}
         />
       ))}
@@ -154,14 +154,14 @@ export function AwardsScreen() {
   return (
     <ScreenShell header={<NavHeader title="Awards" backTo={routes.main} />}>
       <div className="p-4">
-        <div className="rounded-2xl bg-gradient-to-br from-[#0F766E] to-[#14B8A6] p-6 text-white">
+        <div className="rounded-2xl bg-gradient-to-br from-fir via-fir to-fjord-deep p-6 text-paper">
           <p className="text-[14px] opacity-80">Your rank</p>
           <p className="mt-1 text-[48px] font-bold leading-none">#12</p>
           <p className="mt-2 text-[14px] opacity-80">1,240 points this month</p>
         </div>
         {['Gold badge', 'Referral champion', 'Early adopter'].map((badge) => (
-          <div key={badge} className="mt-3 flex items-center gap-3 rounded-xl bg-[#f2f4f5] p-4">
-            <span className="text-2xl">🏆</span>
+          <div key={badge} className="mt-3 flex items-center gap-3 rounded-xl bg-bone-soft p-4">
+            <Trophy className="size-6 text-fjord" strokeWidth={1.75} />
             <span className="font-medium">{badge}</span>
           </div>
         ))}
@@ -175,8 +175,8 @@ export function BonusesScreen() {
   return (
     <ScreenShell header={<NavHeader title="Bonuses" backTo={routes.main} />}>
       <div className="flex flex-col items-center px-8 py-20">
-        <p className="text-[64px] font-bold leading-none text-[#0F766E]">{bonuses}</p>
-        <p className="mt-3 text-[#979c9e]">Total bonus coins</p>
+        <p className="text-[64px] font-bold leading-none text-fir">{bonuses}</p>
+        <p className="mt-3 text-ink-subtle">Total bonus coins</p>
       </div>
     </ScreenShell>
   )
@@ -202,10 +202,10 @@ export function InviteScreen() {
     <ScreenShell variant="fixed" header={<NavHeader title="Invite friends" backTo={routes.main} />}>
       <ScreenBody className="items-center px-8 pt-10 text-center">
         <p className="text-[18px] leading-relaxed">Share your link and earn coins when friends join!</p>
-        <div className="mt-8 w-full rounded-xl bg-[#F5F5F4] px-4 py-3 font-mono text-[14px] text-[#1C1917]">
+        <div className="mt-8 w-full rounded-xl bg-bone-soft px-4 py-3 font-mono text-[14px] text-ink">
           anchr.app/invite/ABC123
         </div>
-        <p className="mt-4 text-[14px] text-[#78716C]">Current bonuses: {bonuses}</p>
+        <p className="mt-4 text-[14px] text-ink-muted">Current bonuses: {bonuses}</p>
       </ScreenBody>
       <ScreenFooter>
         <PrimaryButton fullWidth onClick={copyLink}>

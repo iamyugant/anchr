@@ -31,12 +31,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toasts.map((t) => (
           <div
             key={t.id}
-            className={`animate-in fade-in max-w-[320px] rounded-full px-5 py-2.5 text-center text-[14px] font-medium text-white shadow-lg ${
+            className={`animate-in fade-in max-w-[320px] rounded-full px-5 py-2.5 text-center text-[14px] font-medium text-paper shadow-lg ${
               t.type === 'error'
-                ? 'bg-red-500'
+                ? 'bg-danger'
                 : t.type === 'success'
-                  ? 'bg-[#059669]'
-                  : 'bg-[#1C1917]/90'
+                  ? 'bg-success'
+                  : 'bg-ink/90'
             }`}
           >
             {t.message}

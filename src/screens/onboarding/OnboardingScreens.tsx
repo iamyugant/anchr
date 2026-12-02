@@ -1,3 +1,4 @@
+import { CreditCard, ShieldCheck, Zap } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 
@@ -53,18 +54,18 @@ export function PinPad({
     <div className="flex min-h-0 flex-1 flex-col px-4 pb-2 pt-4">
       <div className="shrink-0 text-center">
         <h1 className="text-[22px] font-bold leading-tight">{title}</h1>
-        {subtitle && <p className="mt-2 text-[14px] text-[#979c9e]">{subtitle}</p>}
+        {subtitle && <p className="mt-2 text-[14px] text-ink-subtle">{subtitle}</p>}
         <div className={`mt-8 flex justify-center gap-4 ${error ? 'animate-[shake_0.4s_ease-in-out]' : ''}`}>
           {Array.from({ length }).map((_, i) => (
             <div
               key={i}
               className={`size-[14px] rounded-full transition-all duration-150 ${
-                i < pin.length ? 'scale-110 bg-[#0F766E]' : 'bg-[#e5e8ea]'
-              } ${error ? 'bg-red-400' : ''}`}
+                i < pin.length ? 'scale-110 bg-fir' : 'bg-bone'
+              } ${error ? 'bg-danger' : ''}`}
             />
           ))}
         </div>
-        {error && <p className="mt-3 text-[13px] font-medium text-red-500">Incorrect PIN. Try again.</p>}
+        {error && <p className="mt-3 text-[13px] font-medium text-danger">Incorrect PIN. Try again.</p>}
       </div>
 
       <div className="mt-auto grid grid-cols-3 gap-1.5 pb-2">
@@ -76,7 +77,7 @@ export function PinPad({
               key={key}
               type="button"
               onClick={() => (key === '⌫' ? backspace() : press(key))}
-              className="flex h-[52px] items-center justify-center rounded-2xl text-[22px] font-medium text-[#090a0a] transition-colors active:bg-[#f2f4f5]"
+              className="flex h-[52px] items-center justify-center rounded-2xl text-[22px] font-medium text-ink transition-colors active:bg-bone"
             >
               {key}
             </button>
@@ -109,18 +110,18 @@ export function SplashScreen() {
     <ScreenShell
       hideStatusBar
       variant="fixed"
-      className="cursor-pointer bg-[#0F766E] text-white"
+      className="cursor-pointer bg-fir text-paper"
       onClick={() => navigate(next)}
     >
       <ScreenBody className="items-center justify-center px-8">
         <AnchorLogo size="xl" variant="light" />
         <h1 className="mt-8 text-[28px] font-bold">anchr</h1>
-        <p className="mt-2 text-[15px] text-white/70">Version 1.0</p>
+        <p className="mt-2 text-[15px] text-paper/70">Version 1.0</p>
       </ScreenBody>
       <ScreenFooter className="border-none bg-transparent">
         <PrimaryButton
           fullWidth
-          className="bg-white text-[#0F766E] hover:bg-white/90"
+          className="bg-paper text-fir hover:bg-white/90"
         >
           Get Started
         </PrimaryButton>
@@ -134,19 +135,21 @@ export function WalkthroughScreen() {
   const { completeWalkthrough } = usePrototype()
   const [step, setStep] = useState(0)
   const slides = [
-    { emoji: '💳', title: 'Manage your money', desc: 'Track balance, cards, and payments in one place.' },
-    { emoji: '⚡', title: 'Pay instantly', desc: 'Send, request, and pay bills with a tap.' },
-    { emoji: '🔒', title: 'Stay secure', desc: 'PIN protection and session monitoring built in.' },
+    { icon: CreditCard, title: 'Manage your money', desc: 'Track balance, cards, and payments in one place.' },
+    { icon: Zap, title: 'Pay instantly', desc: 'Send, request, and pay bills with a tap.' },
+    { icon: ShieldCheck, title: 'Stay secure', desc: 'PIN protection and session monitoring built in.' },
   ]
+
+  const SlideIcon = slides[step].icon
 
   return (
     <ScreenShell variant="fixed" header={<OnboardingHeader step={step} total={slides.length} />}>
       <ScreenBody className="items-center justify-center px-6">
-        <div className="flex size-44 items-center justify-center rounded-3xl bg-[#f2f4f5]">
-          <span className="text-6xl">{slides[step].emoji}</span>
+        <div className="flex size-44 items-center justify-center rounded-3xl bg-bone-soft">
+          <SlideIcon className="size-20 text-fir" strokeWidth={1.25} />
         </div>
         <h2 className="mt-10 text-center text-[24px] font-bold leading-tight">{slides[step].title}</h2>
-        <p className="mt-3 max-w-[280px] text-center text-[16px] leading-relaxed text-[#979c9e]">
+        <p className="mt-3 max-w-[280px] text-center text-[16px] leading-relaxed text-ink-subtle">
           {slides[step].desc}
         </p>
         <div className="mt-8 flex justify-center gap-2">
@@ -154,7 +157,7 @@ export function WalkthroughScreen() {
             <div
               key={i}
               className={`h-2 rounded-full transition-all duration-300 ${
-                i === step ? 'w-6 bg-[#0F766E]' : 'w-2 bg-[#e5e8ea]'
+                i === step ? 'w-6 bg-fir' : 'w-2 bg-bone'
               }`}
             />
           ))}
@@ -164,7 +167,7 @@ export function WalkthroughScreen() {
         <div className="flex gap-3">
           {step > 0 && (
             <PrimaryButton
-              className="flex-1 bg-[#f2f4f5] text-[#090a0a] hover:bg-[#e5e8ea]"
+              className="flex-1 bg-bone-soft text-ink hover:bg-bone"
               onClick={() => setStep(step - 1)}
             >
               Back
@@ -210,14 +213,14 @@ export function SignInScreen() {
         <h1 className="text-[26px] font-bold leading-tight">
           {hasAccount ? 'Welcome back' : 'Create your account'}
         </h1>
-        <p className="mt-2 text-[15px] leading-relaxed text-[#979c9e]">
+        <p className="mt-2 text-[15px] leading-relaxed text-ink-subtle">
           {hasAccount
             ? 'Enter your phone number to sign in'
             : 'Enter your phone number to get started'}
         </p>
 
         <label className="mt-8 block">
-          <span className="text-[12px] font-semibold uppercase tracking-wide text-[#979c9e]">
+          <span className="text-[12px] font-semibold uppercase tracking-wide text-ink-subtle">
             Phone number
           </span>
           <input
@@ -227,11 +230,11 @@ export function SignInScreen() {
             value={phone}
             onChange={(e) => setPhone(formatUSPhoneInput(e.target.value))}
             placeholder={US_PHONE_PLACEHOLDER}
-            className="mt-3 w-full rounded-xl border border-[#e5e8ea] bg-[#f9fafb] px-4 py-4 text-[18px] outline-none transition-colors focus:border-[#0F766E] focus:bg-white focus:ring-2 focus:ring-[#0F766E]/20"
+            className="mt-3 w-full rounded-xl border border-line bg-surface px-4 py-4 text-[18px] outline-none transition-colors focus:border-fjord focus:bg-paper focus:ring-2 focus:ring-fjord/20"
           />
         </label>
 
-        <p className="mt-4 text-[13px] leading-relaxed text-[#979c9e]">
+        <p className="mt-4 text-[13px] leading-relaxed text-ink-subtle">
           We&apos;ll verify this number with a one-time code. Standard SMS rates may apply.
         </p>
       </ScreenBody>

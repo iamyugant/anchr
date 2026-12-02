@@ -33,11 +33,11 @@ export function AccountScreen() {
   return (
     <ScreenShell header={<NavHeader title="Account" />}>
       <div className="flex flex-col items-center px-8 py-10">
-        <div className="flex size-24 items-center justify-center rounded-full bg-[#0F766E] text-[32px] font-bold text-white">
+        <div className="flex size-24 items-center justify-center rounded-full bg-fir text-[32px] font-bold text-paper">
           JT
         </div>
         <h2 className="mt-4 text-[22px] font-bold">Jamshid Tashpulatov</h2>
-        <p className="text-[#78716C]">{phone || '+1 (555) 123-4567'}</p>
+        <p className="text-ink-muted">{phone || '+1 (555) 123-4567'}</p>
       </div>
       <ListRow label="Edit profile" onClick={() => toast('Profile editor coming soon', 'info')} />
       <ListRow label="Change phone" onClick={() => toast('Phone change coming soon', 'info')} />
@@ -59,10 +59,10 @@ export function QRScreen() {
   return (
     <ScreenShell header={<NavHeader title="My QR code" />}>
       <div className="flex flex-col items-center px-8 py-12">
-        <div className="flex size-52 items-center justify-center rounded-3xl border-2 border-[#0F766E] bg-white shadow-sm">
-          <QrCode className="size-36 text-[#1C1917]" strokeWidth={1} />
+        <div className="flex size-52 items-center justify-center rounded-3xl border-2 border-fir bg-paper shadow-sm">
+          <QrCode className="size-36 text-ink" strokeWidth={1} />
         </div>
-        <p className="mt-6 text-center text-[15px] text-[#78716C]">Scan to pay Jamshid Tashpulatov</p>
+        <p className="mt-6 text-center text-[15px] text-ink-muted">Scan to pay Jamshid Tashpulatov</p>
       </div>
     </ScreenShell>
   )
@@ -90,9 +90,9 @@ export function HelpScreen() {
   return (
     <ScreenShell header={<NavHeader title="Help" />}>
       {faqs.map((faq) => (
-        <div key={faq.q} className="border-b border-[#F5F5F4] px-5 py-4">
+        <div key={faq.q} className="border-b border-line/50 px-5 py-4">
           <p className="font-medium">{faq.q}</p>
-          <p className="mt-1 text-[14px] leading-relaxed text-[#78716C]">{faq.a}</p>
+          <p className="mt-1 text-[14px] leading-relaxed text-ink-muted">{faq.a}</p>
         </div>
       ))}
     </ScreenShell>
@@ -127,8 +127,8 @@ export function AboutScreen() {
       <div className="flex flex-col items-center px-8 py-16">
         <AnchorLogo size="md" variant="brand" />
         <h2 className="mt-4 text-[20px] font-bold">anchr</h2>
-        <p className="text-[#78716C]">Version 1.0</p>
-        <p className="mt-8 text-center text-[14px] leading-relaxed text-[#78716C]">
+        <p className="text-ink-muted">Version 1.0</p>
+        <p className="mt-8 text-center text-[14px] leading-relaxed text-ink-muted">
           Your mobile banking prototype — pay, send, and manage money in one place.
         </p>
       </div>
@@ -139,10 +139,10 @@ export function AboutScreen() {
 export function DrivingLicenceScreen() {
   return (
     <ScreenShell header={<NavHeader title="Driving licence" />}>
-      <div className="mx-4 mt-6 rounded-2xl bg-[#F5F5F4] p-6">
-        <p className="text-[12px] font-semibold uppercase tracking-wide text-[#78716C]">Licence number</p>
+      <div className="mx-4 mt-6 rounded-2xl bg-bone-soft p-6">
+        <p className="text-[12px] font-semibold uppercase tracking-wide text-ink-muted">Licence number</p>
         <p className="mt-1 text-[18px] font-bold">CA D1234567</p>
-        <p className="mt-4 text-[12px] font-semibold uppercase tracking-wide text-[#78716C]">Expires</p>
+        <p className="mt-4 text-[12px] font-semibold uppercase tracking-wide text-ink-muted">Expires</p>
         <p className="mt-1 font-medium">09/2028</p>
       </div>
     </ScreenShell>

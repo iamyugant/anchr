@@ -1,0 +1,27 @@
+/* Anchr brand tokens (v2.0, palette: Elegant Greens). Source of truth: brand/BRAND.md */
+:root {
+  /* from the palette */
+  --anchr-bone: #ddd8c4;    /* warm neutral surface */
+  --anchr-celadon: #a3c9a8; /* highlight on dark, the coin on dark */
+  --anchr-sage: #84b59f;    /* illustration, chart series */
+  --anchr-lagoon: #69a297;  /* illustration, chart series, tints */
+  --anchr-fjord: #50808e;   /* the coin on light, accents, large-text links (Air Force Blue) */
+  /* derived to carry text and the anchor */
+  --anchr-fir: #17353a;     /* the anchor, text, dark surfaces, primary buttons */
+  --anchr-paper: #f5f2e8;   /* page background */
+  --anchr-ink: #0e1f21;     /* body text */
+
+  /* interface tokens (used by the app; see src/index.css) */
+  --anchr-fir-hover: #102a2e;     /* pressed / hover on fir */
+  --anchr-fjord-deep: #365e68;    /* fir 45% + fjord 55%: gradient end under light text */
+  --anchr-bone-soft: #e9e5d6;     /* quiet fills */
+  --anchr-surface: #fbfaf5;       /* raised surfaces: inputs, cards */
+  --anchr-celadon-soft: #dce6d5;  /* tinted surface */
+  --anchr-celadon-muted: #c8dbc5; /* stronger tint */
+  --anchr-ink-soft: #2f4448;      /* secondary strong text, 9.2:1 on paper */
+  --anchr-ink-muted: #4a5f62;     /* secondary text and placeholders, 6.0:1 on paper */
+  --anchr-ink-subtle: #566a6d;    /* tertiary text, 5.1:1 on paper */
+  --anchr-line: #d9d4be;          /* borders and dividers */
+  --anchr-success: #1f6b3a;       /* 5.8:1 on paper */
+  --anchr-danger: #a32323;        /* 6.6:1 on paper */
+}

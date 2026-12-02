@@ -23,7 +23,7 @@ export function BankCard({ className, style, onClick, card }: BankCardProps) {
       type={onClick ? 'button' : undefined}
       onClick={onClick}
       className={cn(
-        'relative h-[209px] w-[331px] overflow-hidden rounded-[18px] bg-gradient-to-br from-[#134E4A] to-[#0F766E] text-left shadow-[0_12px_40px_rgba(15,118,110,0.35)]',
+        'relative h-[209px] w-[331px] overflow-hidden rounded-[18px] bg-gradient-to-br from-fir via-fir to-fjord-deep text-left shadow-[0_12px_40px_rgba(23,53,58,0.35)]',
         onClick && 'transition-transform active:scale-[0.99]',
         className,
       )}
@@ -48,11 +48,11 @@ export function BankCard({ className, style, onClick, card }: BankCardProps) {
 
       <div className="relative z-10 h-full p-5">
         <div className="flex items-start justify-between">
-          <p className="text-[24px] font-bold leading-8 text-white">{formatBalance(data.balance)}</p>
-          <p className="text-lg font-bold italic tracking-wider text-white">VISA</p>
+          <p className="text-[24px] font-bold leading-8 text-paper">{formatBalance(data.balance)}</p>
+          <p className="text-lg font-bold italic tracking-wider text-paper">VISA</p>
         </div>
 
-        <div className="mt-8 flex gap-4 text-white">
+        <div className="mt-8 flex gap-4 text-paper">
           <span className="text-[18px] font-medium">****</span>
           <span className="text-[18px] font-medium">****</span>
           <span className="text-[18px] font-medium">****</span>
@@ -61,12 +61,12 @@ export function BankCard({ className, style, onClick, card }: BankCardProps) {
 
         <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between">
           <div>
-            <p className="text-[12px] leading-4 text-white/50">Card Holder</p>
-            <p className="text-[14px] font-medium leading-[14px] text-white">{data.holder}</p>
+            <p className="text-[12px] leading-4 text-paper/50">Card Holder</p>
+            <p className="text-[14px] font-medium leading-[14px] text-paper">{data.holder}</p>
           </div>
           <div className="text-right">
-            <p className="text-[12px] leading-4 text-white/50">Expires</p>
-            <p className="text-[14px] font-medium leading-[14px] text-white">{data.expires}</p>
+            <p className="text-[12px] leading-4 text-paper/50">Expires</p>
+            <p className="text-[14px] font-medium leading-[14px] text-paper">{data.expires}</p>
           </div>
         </div>
       </div>

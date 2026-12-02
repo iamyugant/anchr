@@ -25,7 +25,7 @@ export function CardsScreen() {
               type="button"
               aria-label="Add card"
               onClick={() => navigate(routes.addCard)}
-              className="flex size-10 items-center justify-center text-[#0F766E]"
+              className="flex size-10 items-center justify-center text-fir"
             >
               <Plus className="size-5" />
             </button>
@@ -62,21 +62,21 @@ export function AddCardScreen() {
     <ScreenShell variant="fixed" header={<NavHeader title="Add card" backTo={routes.cards} />}>
       <ScreenBody className="px-6 pt-6">
         <label className="block">
-          <span className="text-[12px] font-semibold uppercase tracking-wide text-[#979c9e]">Card number</span>
+          <span className="text-[12px] font-semibold uppercase tracking-wide text-ink-subtle">Card number</span>
           <input
             value={number}
             onChange={(e) => setNumber(e.target.value.replace(/\D/g, '').slice(0, 16))}
             placeholder="0000 0000 0000 0000"
             inputMode="numeric"
-            className="mt-2 w-full rounded-xl border border-[#e5e8ea] bg-[#f9fafb] px-4 py-3.5 text-[18px] tracking-widest outline-none focus:border-[#0F766E] focus:bg-white"
+            className="mt-2 w-full rounded-xl border border-line bg-surface px-4 py-3.5 text-[18px] tracking-widest outline-none focus:border-fjord focus:bg-paper"
           />
         </label>
         <label className="mt-6 block">
-          <span className="text-[12px] font-semibold uppercase tracking-wide text-[#979c9e]">Cardholder name</span>
+          <span className="text-[12px] font-semibold uppercase tracking-wide text-ink-subtle">Cardholder name</span>
           <input
             value={holder}
             onChange={(e) => setHolder(e.target.value)}
-            className="mt-2 w-full rounded-xl border border-[#e5e8ea] bg-[#f9fafb] px-4 py-3.5 text-[18px] outline-none focus:border-[#0F766E] focus:bg-white"
+            className="mt-2 w-full rounded-xl border border-line bg-surface px-4 py-3.5 text-[18px] outline-none focus:border-fjord focus:bg-paper"
           />
         </label>
       </ScreenBody>
@@ -139,15 +139,15 @@ export function CardMonitoringScreen() {
         />
       ) : (
         transactions.map((t) => (
-          <div key={t.id} className="flex items-center justify-between border-b border-[#F5F5F4] px-5 py-4">
+          <div key={t.id} className="flex items-center justify-between border-b border-line/50 px-5 py-4">
             <div>
               <p className="font-medium">{t.counterparty}</p>
-              <p className="text-[14px] capitalize text-[#78716C]">
+              <p className="text-[14px] capitalize text-ink-muted">
                 {t.type} · {t.date}
               </p>
             </div>
             <p
-              className={`font-bold ${t.type === 'deposit' || t.type === 'request' ? 'text-[#059669]' : 'text-[#1C1917]'}`}
+              className={`font-bold ${t.type === 'deposit' || t.type === 'request' ? 'text-success' : 'text-ink'}`}
             >
               {t.type === 'deposit' ? '+' : '-'}
               {formatBalance(t.amount)}
@@ -167,10 +167,10 @@ export function EditCardScreen() {
     <ScreenShell variant="fixed" header={<NavHeader title="Edit card" backTo={routes.cards} />}>
       <ScreenBody className="px-6 pt-6">
         <label className="block">
-          <span className="text-[12px] font-semibold uppercase tracking-wide text-[#979c9e]">Card nickname</span>
+          <span className="text-[12px] font-semibold uppercase tracking-wide text-ink-subtle">Card nickname</span>
           <input
             defaultValue="Primary card"
-            className="mt-2 w-full rounded-xl border border-[#e5e8ea] bg-[#f9fafb] px-4 py-3.5 text-[18px] outline-none focus:border-[#0F766E] focus:bg-white"
+            className="mt-2 w-full rounded-xl border border-line bg-surface px-4 py-3.5 text-[18px] outline-none focus:border-fjord focus:bg-paper"
           />
         </label>
       </ScreenBody>

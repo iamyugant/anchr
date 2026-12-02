@@ -39,7 +39,7 @@ Use the full `/anchr/` URL (not `iamyugant.github.io` alone). If the page looks 
 
 ## Theme
 
-Warm teal palette (`#0F766E`) designed for trust and approachability — inspired by modern neobanks.
+Deep Fir, Fjord and Celadon on warm paper, from the Elegant Greens palette. The logo, palette and usage rules are in [`brand/`](brand/BRAND.md); colour tokens live in `src/index.css`.
 
 ## License
 

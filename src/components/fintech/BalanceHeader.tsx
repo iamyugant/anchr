@@ -10,7 +10,7 @@ export function BalanceHeader() {
 
   return (
     <div className="flex items-center justify-between px-6 pt-[10px]">
-      <div className="flex flex-col text-[#090a0a]">
+      <div className="flex flex-col text-ink">
         <p className="text-[18px] font-medium leading-6">Total balance</p>
         <p className="text-[24px] font-bold leading-8">{formatBalance(balance)}</p>
       </div>
@@ -19,7 +19,7 @@ export function BalanceHeader() {
           type="button"
           aria-label="Notifications"
           onClick={() => navigate(routes.notifications)}
-          className="text-[#090a0a] transition-opacity active:opacity-60"
+          className="text-ink transition-opacity active:opacity-60"
         >
           <Bell className="size-6" strokeWidth={1.75} />
         </button>
@@ -27,7 +27,7 @@ export function BalanceHeader() {
           type="button"
           aria-label="Search"
           onClick={() => navigate(routes.search)}
-          className="text-[#090a0a] transition-opacity active:opacity-60"
+          className="text-ink transition-opacity active:opacity-60"
         >
           <Search className="size-6" strokeWidth={1.75} />
         </button>
