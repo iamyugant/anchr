@@ -1,3 +1,4 @@
+import { useBack } from '@/lib/back'
 import { useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { CreditCard, Eye, EyeOff, List, Pencil, Plus, Receipt, Snowflake } from 'lucide-react'
@@ -86,7 +87,7 @@ export function CardsScreen() {
 }
 
 export function AddCardScreen() {
-  const navigate = useNavigate()
+  const back = useBack(routes.cards)
   const { addCard, name } = usePrototype()
   const { toast } = useToast()
   const [number, setNumber] = useState('')
@@ -102,7 +103,7 @@ export function AddCardScreen() {
           onClick={() => {
             addCard({ last4: number.slice(-4), holder: holder.trim().toUpperCase(), expires: '09/28' })
             toast('Card added', 'success')
-            navigate(routes.cards)
+            back()
           }}
         >
           Add card
@@ -111,8 +112,8 @@ export function AddCardScreen() {
     >
       <div className="space-y-4">
         <p className="rounded-2xl bg-mint px-4 py-3 text-[13px] font-medium text-brand-night">Demo only. Use a made-up number.</p>
-        <Field label="Card number" value={number.replace(/(.{4})(?=.)/g, '$1 ')} onChange={(e) => setNumber(e.target.value.replace(/\D/g, '').slice(0, 16))} placeholder="0000 0000 0000 0000" inputMode="numeric" />
-        <Field label="Name on card" value={holder} onChange={(e) => setHolder(e.target.value)} maxLength={26} />
+        <Field label="Card number" value={number.replace(/(.{4})(?=.)/g, '$1 ')} onChange={(e) => setNumber(e.target.value.replace(/\D/g, '').slice(0, 16))} placeholder="0000 0000 0000 0000" inputMode="numeric" autoComplete="off" />
+        <Field label="Name on card" value={holder} onChange={(e) => setHolder(e.target.value)} autoCapitalize="characters" autoComplete="off" maxLength={26} />
       </div>
     </Screen>
   )
@@ -155,7 +156,7 @@ export function CardMonitoringScreen() {
 }
 
 export function EditCardScreen() {
-  const navigate = useNavigate()
+  const back = useBack(routes.cards)
   const { cards, setCardHolder } = usePrototype()
   const { toast } = useToast()
   const id = (useLocation().state as { id?: string } | null)?.id
@@ -172,14 +173,14 @@ export function EditCardScreen() {
           onClick={() => {
             setCardHolder(card.id, holder.trim().toUpperCase())
             toast('Card updated', 'success')
-            navigate(routes.cards)
+            back()
           }}
         >
           Save changes
         </Button>
       }
     >
-      <Field label="Name on card" value={holder} onChange={(e) => setHolder(e.target.value)} maxLength={26} />
+      <Field label="Name on card" value={holder} onChange={(e) => setHolder(e.target.value)} autoCapitalize="characters" autoComplete="off" maxLength={26} />
     </Screen>
   )
 }

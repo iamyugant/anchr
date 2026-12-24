@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate, useNavigationType, type Location } from 'react-router-dom'
 
 import { PageActive } from '@/components/app/motion'
+import { markInAppBack, wentBackInApp } from '@/lib/back'
+import { isIOSBrowser } from '@/lib/platform'
 import { routes } from '@/lib/routes'
 import { project, rubberband, spring, tracker } from '@/lib/spring'
 
@@ -61,7 +63,8 @@ export function PageStack({ render }: { render: (location: Location) => ReactNod
         ? { ...stack, current: location, trail }
         : stack.swiped
           ? { current: location, previous: null, anim: 'none', trail, swiping: false, swiped: false }
-          : { current: location, previous: stack.current, anim: animation(stack.current.pathname, location.pathname, type), trail, swiping: false, swiped: false },
+          : { current: location, previous: stack.current, // Safari has already animated its own swipe back; do not play it twice.
+            anim: isIOSBrowser && type === 'POP' && !wentBackInApp() ? 'none' : animation(stack.current.pathname, location.pathname, type), trail, swiping: false, swiped: false },
     )
   }
 
@@ -72,7 +75,7 @@ export function PageStack({ render }: { render: (location: Location) => ReactNod
   }, [stack.previous])
 
   const behind = stack.trail[stack.trail.length - 2]
-  const canSwipe = !!behind && depth(stack.current.pathname) >= 1 && behind.pathname !== stack.current.pathname
+  const canSwipe = !isIOSBrowser && !!behind && depth(stack.current.pathname) >= 1 && behind.pathname !== stack.current.pathname
 
   // ---- Swipe back ----
   const box = useRef<HTMLDivElement>(null)
@@ -124,6 +127,7 @@ export function PageStack({ render }: { render: (location: Location) => ReactNod
       onRest: () => {
         if (back) {
           setStack((s) => ({ ...s, swiped: true }))
+          markInAppBack()
           navigate(-1)
         } else setStack((s) => ({ ...s, swiping: false }))
       },

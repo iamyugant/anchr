@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { ChevronLeft, ChevronRight, X } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
+import { ArrowLeft, ChevronLeft, ChevronRight, X } from 'lucide-react'
 
-import { useCountUp } from '@/components/app/motion'
+import { useCountUp, usePageActive } from '@/components/app/motion'
+import { useBack } from '@/lib/back'
 import { haptic } from '@/lib/haptics'
+import { isAndroid } from '@/lib/platform'
 import { project, rubberband, spring, tracker } from '@/lib/spring'
 import { cn } from '@/lib/utils'
 import { formatBalance, usePrototype } from '@/prototype/PrototypeProvider'
@@ -32,9 +33,26 @@ type ScreenProps = {
   className?: string
 }
 
+/** A chevron on Apple devices, an arrow on Android, as each system draws its own. */
+export function BackButton({ onClick, label = 'Go back' }: { onClick: () => void; label?: string }) {
+  const Icon = isAndroid ? ArrowLeft : ChevronLeft
+  return (
+    <button type="button" aria-label={label} onClick={onClick} className="press flex size-10 shrink-0 items-center justify-center rounded-full bg-surface">
+      <Icon className="size-5" />
+    </button>
+  )
+}
+
 export function Screen({ title, back, action, footer, children, tabbed, className }: ScreenProps) {
-  const navigate = useNavigate()
+  const goBack = useBack(typeof back === 'string' ? back : undefined)
+  const active = usePageActive()
   const root = useRef<HTMLDivElement>(null)
+
+  // Tabs and browser history name the screen you are on.
+  useEffect(() => {
+    if (active) document.title = title ? `${title} | anchr` : 'anchr'
+  }, [active, title])
+
   const large = !!title && !back
   const bar = !!(back || title || action)
 
@@ -45,9 +63,7 @@ export function Screen({ title, back, action, footer, children, tabbed, classNam
         {bar && (
           <header className="flex h-14 items-center gap-2 px-4">
             {back && (
-              <button type="button" aria-label="Go back" onClick={() => (typeof back === 'string' ? navigate(back) : navigate(-1))} className="press flex size-10 items-center justify-center rounded-full bg-surface">
-                <ChevronLeft className="size-5" />
-              </button>
+              <BackButton onClick={() => goBack()} />
             )}
             {large ? (
               <>
@@ -146,7 +162,12 @@ export function Field({ label, error, ...props }: InputHTMLAttributes<HTMLInputE
   return (
     <label className="block">
       <span className="mb-1.5 block px-1 text-[13px] font-medium text-ink-2">{label}</span>
-      <input className="h-14 w-full rounded-2xl border border-line bg-surface px-4 text-[17px] outline-none transition-colors focus:border-brand" {...props} />
+      <input
+        enterKeyHint="done"
+        onKeyDown={(e) => e.key === 'Enter' && !e.currentTarget.form && e.currentTarget.blur()}
+        className="h-14 w-full rounded-2xl border border-line bg-surface px-4 text-[17px] outline-none transition-colors focus:border-brand"
+        {...props}
+      />
       {error && <span role="alert" className="mt-1.5 block px-1 text-[13px] font-medium text-neg">{error}</span>}
     </label>
   )
@@ -304,6 +325,8 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
             onClose()
           }}
           onKeyDown={(e) => e.key === 'Escape' && onClose()}
+          // Android's back can shut a dialog outright; keep our state in step.
+          onClose={(e) => open && !e.currentTarget.open && onClose()}
         >
           <div ref={scrim} onClick={onClose} className="absolute inset-0 bg-brand-night/40 opacity-0" />
           <div ref={panel} tabIndex={-1} style={{ transform: 'translateY(100%)' }} className="sheet-panel absolute inset-x-0 bottom-0 max-h-[86%] overflow-y-auto overscroll-contain rounded-t-[32px] bg-canvas px-4 pb-[max(2rem,env(safe-area-inset-bottom))] outline-none after:absolute after:inset-x-0 after:top-full after:h-24 after:bg-canvas">

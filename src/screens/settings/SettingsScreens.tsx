@@ -1,6 +1,10 @@
+import { usePageActive } from '@/components/app/motion'
+import { useBackState } from '@/lib/back'
+import { share } from '@/lib/share'
+import { useWakeLock } from '@/lib/wakeLock'
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { BellOff, Check, Globe, HelpCircle, Info, KeyRound, LogOut, Monitor, Pencil, Phone, QrCode, Receipt, Shield, User } from 'lucide-react'
+import { BellOff, Check, Globe, HelpCircle, Info, KeyRound, LogOut, Share, Monitor, Pencil, Phone, QrCode, Receipt, Shield, User } from 'lucide-react'
 
 import { AnchorLogo } from '@/components/fintech/icons/AnchorLogo'
 import { Avatar, Button, Field, Group, Row, Screen, Sheet } from '@/components/app/ui'
@@ -34,7 +38,7 @@ export function AccountScreen() {
   const navigate = useNavigate()
   const { signOut, phone, name, setName, setPhone } = usePrototype()
   const { toast } = useToast()
-  const [editing, setEditing] = useState<'name' | 'phone' | null>(null)
+  const [editing, setEditing, closeEditing] = useBackState<'name' | 'phone'>('edit')
   const [draft, setDraft] = useState('')
   const valid = editing === 'phone' ? isValidUSPhone(draft) : !!draft.trim()
 
@@ -43,7 +47,7 @@ export function AccountScreen() {
     if (!valid) return
     if (editing === 'phone') setPhone(draft)
     else setName(draft.trim())
-    setEditing(null)
+    closeEditing()
     toast('Saved', 'success')
   }
 
@@ -69,12 +73,15 @@ export function AccountScreen() {
       >
         <LogOut className="size-4" /> Sign out
       </Button>
-      <Sheet open={!!editing} onClose={() => setEditing(null)} title={editing === 'phone' ? 'Change phone' : 'Edit name'}>
+      <Sheet open={!!editing} onClose={closeEditing} title={editing === 'phone' ? 'Change phone' : 'Edit name'}>
         <form onSubmit={save} className="space-y-4">
           <Field
             label={editing === 'phone' ? 'Phone number' : 'Full name'}
             value={draft}
             maxLength={40}
+            type={editing === 'phone' ? 'tel' : 'text'}
+            autoComplete={editing === 'phone' ? 'tel' : 'name'}
+            autoCapitalize={editing === 'phone' ? 'off' : 'words'}
             onChange={(e) => setDraft(editing === 'phone' ? formatUSPhoneInput(e.target.value) : e.target.value)}
           />
           <Button type="submit" disabled={!valid}>Save</Button>
@@ -86,8 +93,17 @@ export function AccountScreen() {
 
 export function QRScreen() {
   const { name } = usePrototype()
+  const { toast } = useToast()
+  useWakeLock(usePageActive())
+
+  const send = async () => {
+    const result = await share({ title: 'anchr', text: 'Sample QR code from the anchr prototype', url: new URL(import.meta.env.BASE_URL, location.origin).href })
+    if (result === 'copied') toast('Link copied', 'success')
+    if (result === 'failed') toast('Could not share', 'error')
+  }
+
   return (
-    <Screen back title="My QR code">
+    <Screen back title="My QR code" footer={<Button tone="quiet" onClick={send}><Share className="size-4" /> Share</Button>}>
       <div className="pop flex flex-col items-center rounded-[32px] bg-surface px-6 py-10">
         <Avatar name={name} className="size-14" />
         <p className="mt-3 max-w-full break-words text-center text-[18px] font-semibold">{name}</p>

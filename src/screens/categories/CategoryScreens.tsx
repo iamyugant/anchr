@@ -1,3 +1,5 @@
+import { useBack } from '@/lib/back'
+import { share } from '@/lib/share'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Award, Car, Copy, Home, Plus, Share, Users } from 'lucide-react'
@@ -26,7 +28,7 @@ export function CarsScreen() {
 }
 
 export function AddCarScreen() {
-  const navigate = useNavigate()
+  const back = useBack(routes.cars)
   const { addCar } = usePrototype()
   const { toast } = useToast()
   const [name, setName] = useState('')
@@ -41,7 +43,7 @@ export function AddCarScreen() {
           onClick={() => {
             addCar({ name: name.trim(), plate: plate.trim() })
             toast('Car added', 'success')
-            navigate(routes.cars)
+            back()
           }}
         >
           Add car
@@ -49,8 +51,8 @@ export function AddCarScreen() {
       }
     >
       <div className="space-y-4">
-        <Field label="Car name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Toyota Camry" maxLength={40} />
-        <Field label="Plate number" value={plate} onChange={(e) => setPlate(e.target.value)} placeholder="CA 8ABC123" maxLength={12} />
+        <Field label="Car name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Toyota Camry" autoCapitalize="words" autoComplete="off" maxLength={40} />
+        <Field label="Plate number" value={plate} onChange={(e) => setPlate(e.target.value)} placeholder="CA 8ABC123" autoCapitalize="characters" autoComplete="off" spellCheck={false} maxLength={12} />
       </div>
     </Screen>
   )
@@ -126,21 +128,16 @@ export function InviteScreen() {
 
   const canShare = typeof navigator.share === 'function'
 
-  // The system share sheet where there is one, the clipboard otherwise.
-  const share = async () => {
-    try {
-      if (canShare) await navigator.share({ title: 'anchr', text: 'Try anchr', url: link })
-      else await navigator.clipboard.writeText(link)
-      inviteFriend()
-      toast(canShare ? 'Shared, 100 coins added' : 'Link copied, 100 coins added', 'success')
-    } catch (error) {
-      // Closing the share sheet is not an error.
-      if ((error as Error).name !== 'AbortError') toast('Could not share the link', 'error')
-    }
+  const send = async () => {
+    const result = await share({ title: 'anchr', text: 'Try anchr', url: link })
+    if (result === 'failed') return toast('Could not share the link', 'error')
+    if (result === 'cancelled') return
+    inviteFriend()
+    toast(result === 'shared' ? 'Shared, 100 coins added' : 'Link copied, 100 coins added', 'success')
   }
 
   return (
-    <Screen back={routes.main} title="Invite friends" footer={<Button onClick={share}>{canShare ? <><Share className="size-4" /> Share link</> : <><Copy className="size-4" /> Copy link</>}</Button>}>
+    <Screen back={routes.main} title="Invite friends" footer={<Button onClick={send}>{canShare ? <><Share className="size-4" /> Share link</> : <><Copy className="size-4" /> Copy link</>}</Button>}>
       <div className="flex flex-col items-center rounded-[32px] bg-surface px-6 py-10 text-center">
         <span className="flex size-20 items-center justify-center rounded-full bg-mint text-brand-deep"><Users className="size-9" /></span>
         <p className="mt-5 text-[20px] font-semibold tracking-tight">Share your link, earn coins</p>

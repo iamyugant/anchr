@@ -1,8 +1,11 @@
 import { categoryOf, dayLabel, signedAmount } from '@/lib/money'
 import { useEffect, useRef, useState } from 'react'
-import { ArrowRight, Check, Delete } from 'lucide-react'
+import { ArrowRight, Check, Delete, Share } from 'lucide-react'
 
-import { Row, Sheet } from '@/components/app/ui'
+import { Button, Row, Sheet } from '@/components/app/ui'
+import { useBackState } from '@/lib/back'
+import { share } from '@/lib/share'
+import { useToast } from '@/prototype/ToastProvider'
 import { haptic } from '@/lib/haptics'
 import { rubberband, spring, tracker } from '@/lib/spring'
 import { cn } from '@/lib/utils'
@@ -16,9 +19,18 @@ const icons = { Groceries: ShoppingCart, Dining: Coffee, Transport: Car, Bills: 
 export function TransactionList({ items }: { items: Transaction[] }) {
   const { savedPayments } = usePrototype()
   const nameOf = (t: Transaction) => savedPayments.find((p) => p.number === t.counterparty)?.label ?? formatUSPhoneDisplay(t.counterparty)
-  const [open, setOpen] = useState<Transaction | null>(null)
+  const [openId, setOpenId, close] = useBackState<string>('tx')
+  const open = items.find((t) => t.id === openId) ?? null
   const [last, setLast] = useState<Transaction | null>(null)
   if (open && open !== last) setLast(open)
+  const { toast } = useToast()
+
+  const receipt = async (t: Transaction) => {
+    const text = ['anchr demo receipt', `${signedAmount(t)} ${nameOf(t)}`, dayLabel(t), t.note].filter(Boolean).join('\n')
+    const result = await share({ title: 'anchr receipt', text })
+    if (result === 'copied') toast('Receipt copied', 'success')
+    if (result === 'failed') toast('Could not share the receipt', 'error')
+  }
 
   return (
     <>
@@ -32,11 +44,11 @@ export function TransactionList({ items }: { items: Transaction[] }) {
             detail={t.status === 'pending' ? `Requested, ${dayLabel(t)}` : `${categoryOf(t)}, ${dayLabel(t)}`}
             value={<span className={cn('font-semibold', t.type === 'deposit' ? 'text-pos' : t.type === 'request' ? 'text-ink-2' : 'text-ink')}>{signedAmount(t)}</span>}
             chevron={false}
-            onClick={() => setOpen(t)}
+            onClick={() => setOpenId(t.id)}
           />
         )
       })}
-      <Sheet open={!!open} onClose={() => setOpen(null)} title="Transaction">
+      <Sheet open={!!open} onClose={close} title="Transaction">
         {last && (
           <>
             <p className="text-center text-[40px] font-semibold tracking-tight">{signedAmount(last)}</p>
@@ -48,6 +60,7 @@ export function TransactionList({ items }: { items: Transaction[] }) {
               <Row label="Type" value={<span className="capitalize">{last.type}</span>} />
               {last.note && <Row label="Note" value={<span className="block max-w-[220px] break-words">{last.note}</span>} />}
             </div>
+            <Button tone="quiet" className="mt-4" onClick={() => receipt(last)}><Share className="size-4" /> Share receipt</Button>
           </>
         )}
       </Sheet>

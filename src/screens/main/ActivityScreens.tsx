@@ -4,6 +4,7 @@ import { ChartNoAxesColumn, PiggyBank, Plus, Search } from 'lucide-react'
 
 import { useMounted } from '@/components/app/motion'
 import { AmountDisplay, Keypad, TransactionList } from '@/components/app/money'
+import { useBackState } from '@/lib/back'
 import { categoryOf, dayLabel, nextAmount } from '@/lib/money'
 import { Balance, Button, EmptyState, Field, Group, IconButton, Screen, Segmented, Sheet } from '@/components/app/ui'
 import { routes } from '@/lib/routes'
@@ -98,8 +99,8 @@ export function PotsScreen() {
   const { goals, balance, addGoal, moveToGoal } = usePrototype()
   const { toast } = useToast()
   const mounted = useMounted()
-  const [active, setActive] = useState<string | null>(null)
-  const [creating, setCreating] = useState(false)
+  const [active, setActive, closePot] = useBackState<string>('pot')
+  const [creating, setCreating, closeCreating] = useBackState<boolean>('newPot')
   const [mode, setMode] = useState<'Add' | 'Take out'>('Add')
   const [amount, setAmount] = useState('')
   const [name, setName] = useState('')
@@ -114,13 +115,13 @@ export function PotsScreen() {
   const move = () => {
     if (!goal || !moveToGoal(goal.id, mode === 'Add' ? value : -value)) return
     toast(`${formatBalance(value)} ${mode === 'Add' ? 'added to' : 'taken from'} ${goal.name}`, 'success')
-    setActive(null)
+    closePot()
   }
   const create = (e: FormEvent) => {
     e.preventDefault()
     if (!name.trim() || !(Number(target) > 0)) return
     addGoal(name.trim(), Number(target))
-    setCreating(false)
+    closeCreating()
     setName('')
     setTarget('')
   }
@@ -154,7 +155,7 @@ export function PotsScreen() {
         ))}
       </div>
 
-      <Sheet open={!!goal} onClose={() => setActive(null)} title={last?.name ?? 'Pot'}>
+      <Sheet open={!!goal} onClose={closePot} title={last?.name ?? 'Pot'}>
         <Segmented label="Direction" options={['Add', 'Take out'] as const} value={mode} onChange={setMode} />
         <div className="mt-4">
           <AmountDisplay amount={amount} error={value > limit} />
@@ -164,7 +165,7 @@ export function PotsScreen() {
         <Button className="mt-3" disabled={!(value > 0) || value > limit} onClick={move}>{mode === 'Add' ? 'Add to pot' : 'Take out'}</Button>
       </Sheet>
 
-      <Sheet open={creating} onClose={() => setCreating(false)} title="New pot">
+      <Sheet open={!!creating} onClose={closeCreating} title="New pot">
         <form onSubmit={create} className="space-y-4">
           <Field label="Name" value={name} onChange={(e) => setName(e.target.value)} placeholder="New bike" maxLength={32} />
           <Field label="Target in dollars" value={target} onChange={(e) => setTarget(e.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" placeholder="600" />

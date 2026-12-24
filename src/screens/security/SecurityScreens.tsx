@@ -1,3 +1,4 @@
+import { useBack, useBackState } from '@/lib/back'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Bell, BellOff, Smartphone } from 'lucide-react'
@@ -64,10 +65,14 @@ export function PaidServicesScreen() {
 }
 
 export function ChangePinScreen() {
-  const navigate = useNavigate()
   const { setPin, verifyPin } = usePrototype()
   const { toast } = useToast()
-  const [step, setStep] = useState<'current' | 'new' | 'confirm'>('current')
+  const [newStep, openNew] = useBackState<boolean>('pinNew')
+  const [confirmStep, openConfirm, leaveConfirm] = useBackState<boolean>('pinConfirm')
+  // History survives a reload, so the current PIN has to have been checked on this visit.
+  const [verified, setVerified] = useState(false)
+  const step = verified && confirmStep ? 'confirm' : verified && newStep ? 'new' : 'current'
+  const back = useBack(routes.secure)
   const [next, setNext] = useState('')
   const [error, setError] = useState('')
   const titles = { current: 'Enter current PIN', new: 'Enter new PIN', confirm: 'Confirm new PIN' }
@@ -85,17 +90,20 @@ export function ChangePinScreen() {
         error={error}
         onComplete={(pin) => {
           if (step === 'current') {
-            if (verifyPin(pin)) setStep('new')
+            if (verifyPin(pin)) {
+              setVerified(true)
+              openNew(true)
+            }
             else fail('Incorrect PIN. Try again.')
           } else if (step === 'new') {
             setNext(pin)
-            setStep('confirm')
+            openConfirm(true)
           } else if (pin === next) {
             setPin(pin)
             toast('PIN updated', 'success')
-            navigate(routes.secure)
+            back(3)
           } else {
-            setStep('new')
+            leaveConfirm()
             toast('PINs did not match', 'error')
           }
         }}

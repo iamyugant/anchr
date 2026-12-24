@@ -1,3 +1,4 @@
+import { useBackState } from '@/lib/back'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { ArrowUpRight, Lock, Snowflake } from 'lucide-react'
@@ -161,7 +162,9 @@ export function PasscodeScreen() {
   const { toast } = useToast()
   const phone = (useLocation().state as { phone?: string } | null)?.phone ?? ''
   const [signup] = useState(!hasAccount)
+  const [again, openAgain, leaveAgain] = useBackState<boolean>('pinAgain')
   const [draft, setDraft] = useState('')
+  const confirming = !!again && !!draft
   const [error, setError] = useState('')
   const [attempts, setAttempts] = useState(0)
 
@@ -171,9 +174,12 @@ export function PasscodeScreen() {
   }
 
   const complete = (pin: string) => {
-    if (signup && !draft) return setDraft(pin)
+    if (signup && !confirming) {
+      setDraft(pin)
+      return openAgain(true)
+    }
     if (signup && pin !== draft) {
-      setDraft('')
+      leaveAgain()
       return toast('PINs did not match. Start again.', 'error')
     }
     if (!signup && !verifyPin(pin)) {
@@ -189,9 +195,9 @@ export function PasscodeScreen() {
   return (
     <Screen back={routes.signIn} title={signup ? 'Set up PIN' : 'Enter PIN'}>
       <PinPad
-        key={draft ? 'confirm' : 'first'}
-        title={!signup ? 'Enter your PIN' : draft ? 'Confirm your PIN' : 'Create a 4-digit PIN'}
-        subtitle={!signup ? (attempts >= 3 ? 'Forgot it? Clear this site’s data to start over.' : undefined) : draft ? 'Enter the same PIN again' : 'Do not use your real bank PIN'}
+        key={confirming ? 'confirm' : 'first'}
+        title={!signup ? 'Enter your PIN' : confirming ? 'Confirm your PIN' : 'Create a 4-digit PIN'}
+        subtitle={!signup ? (attempts >= 3 ? 'Forgot it? Clear this site’s data to start over.' : undefined) : confirming ? 'Enter the same PIN again' : 'Do not use your real bank PIN'}
         error={error}
         onComplete={complete}
       />

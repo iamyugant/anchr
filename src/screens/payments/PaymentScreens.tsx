@@ -1,10 +1,11 @@
-import { useState, type FormEvent } from 'react'
+import { useBackState } from '@/lib/back'
+import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { ChevronLeft, Clock, Contact, Plus, Trash2, Wallet } from 'lucide-react'
+import { Clock, Contact, Plus, Trash2, Wallet } from 'lucide-react'
 
 import { AmountDisplay, Keypad, SlideToConfirm, SuccessMark } from '@/components/app/money'
 import { nextAmount } from '@/lib/money'
-import { Avatar, Button, EmptyState, Field, Group, IconButton, Row, Screen, Sheet } from '@/components/app/ui'
+import { Avatar, Button, EmptyState, Field, Group, BackButton, IconButton, Row, Screen, Sheet } from '@/components/app/ui'
 import { US_PHONE_PLACEHOLDER, US_PHONE_PREFIX, formatUSPhoneDisplay, formatUSPhoneInput, isValidUSPhone } from '@/lib/phone'
 import { routes } from '@/lib/routes'
 import { formatBalance, usePrototype, type Transaction } from '@/prototype/PrototypeProvider'
@@ -27,14 +28,29 @@ function MoneyFlow({ flow }: { flow: Flow }) {
   const { balance, savedPayments, cards, sendMoney, requestMoney } = usePrototype()
   const { toast } = useToast()
 
-  const [step, setStep] = useState<'who' | 'amount'>(prefill.recipient ? 'amount' : 'who')
+  const [amountStep, openAmount, leaveAmount] = useBackState<boolean>('amountStep')
+  const [reviewing, openReview, closeReview] = useBackState<boolean>('review')
   const [recipient, setRecipient] = useState(prefill.recipient ?? US_PHONE_PREFIX)
   const [amount, setAmount] = useState('')
   const [note, setNote] = useState('')
-  const [review, setReview] = useState(false)
   const [done, setDone] = useState<Transaction | null>(null)
 
   const value = Number(amount)
+  const step = prefill.recipient || (amountStep && isValidUSPhone(recipient)) ? 'amount' : 'who'
+  const review = !!reviewing && value > 0 && !done
+
+  // Once sent, the phone's back leaves the flow instead of reopening the form.
+  const sentSeen = useRef(false)
+  const sent = !!(location.state as { sent?: boolean } | null)?.sent
+  useEffect(() => {
+    if (sent) sentSeen.current = true
+    else if (sentSeen.current) navigate(routes.main, { replace: true })
+  }, [sent, navigate])
+
+  const changeRecipient = () => {
+    if (prefill.recipient) navigate(location.pathname, { state: null })
+    else leaveAmount()
+  }
   const tooMuch = flow !== 'request' && value > balance
   // A frozen card blocks bill payments, not account transfers.
   const frozen = flow === 'pay' && !!cards[0]?.frozen
@@ -56,15 +72,19 @@ function MoneyFlow({ flow }: { flow: Flow }) {
       const tx = flow === 'request'
         ? requestMoney(value, recipient, note.trim() || undefined)
         : sendMoney(value, recipient, flow === 'pay' ? 'payment' : 'transfer', note.trim() || undefined)
-      setReview(false)
-      if (tx) setDone(tx)
-      else toast('Insufficient balance', 'error')
+      if (tx) {
+        setDone(tx)
+        navigate(location.pathname, { replace: true, state: { ...(location.state as object), review: undefined, sent: true } })
+      } else {
+        closeReview()
+        toast('Insufficient balance', 'error')
+      }
     }, 600)
   }
 
   if (done) {
     return (
-      <Screen footer={<Button onClick={() => navigate(routes.main)}>Back to home</Button>}>
+      <Screen footer={<Button onClick={() => navigate(routes.main, { replace: true })}>Back to home</Button>}>
         <div className="flex h-full flex-col items-center justify-center text-center">
           <SuccessMark />
           <div className="stagger mt-8">
@@ -81,12 +101,12 @@ function MoneyFlow({ flow }: { flow: Flow }) {
   if (step === 'who') {
     const next = (e: FormEvent) => {
       e.preventDefault()
-      if (isValidUSPhone(recipient)) setStep('amount')
+      if (isValidUSPhone(recipient)) openAmount(true)
     }
     return (
       <Screen back title={copy[flow].title}>
         <form onSubmit={next} className="space-y-3">
-          <Field label="Recipient phone number" type="tel" inputMode="tel" autoComplete="tel" value={recipient} onChange={(e) => setRecipient(formatUSPhoneInput(e.target.value))} placeholder={US_PHONE_PLACEHOLDER} enterKeyHint="next" />
+          <Field label="Recipient phone number" type="tel" inputMode="tel" autoComplete="off" value={recipient} onChange={(e) => setRecipient(formatUSPhoneInput(e.target.value))} placeholder={US_PHONE_PLACEHOLDER} enterKeyHint="next" />
           {contacts && <Button tone="quiet" onClick={pick}><Contact className="size-4" /> Choose from contacts</Button>}
           <Button type="submit" disabled={!isValidUSPhone(recipient)}>Continue</Button>
         </form>
@@ -100,7 +120,7 @@ function MoneyFlow({ flow }: { flow: Flow }) {
                 detail={formatUSPhoneDisplay(p.number)}
                 onClick={() => {
                   setRecipient(p.number)
-                  setStep('amount')
+                  openAmount(true)
                 }}
               />
             ))}
@@ -114,9 +134,7 @@ function MoneyFlow({ flow }: { flow: Flow }) {
     <Screen>
       <div className="pay-entry pop flex h-full flex-col">
         <div className="flex items-center gap-3 py-2">
-          <IconButton label="Change recipient" onClick={() => setStep('who')}>
-            <ChevronLeft className="size-5" />
-          </IconButton>
+          <BackButton label="Change recipient" onClick={changeRecipient} />
           <Avatar name={name} />
           <div className="min-w-0 flex-1">
             <p className="truncate text-[15px] font-semibold">{copy[flow].title} {flow === 'request' ? 'from' : 'to'} {name}</p>
@@ -129,14 +147,14 @@ function MoneyFlow({ flow }: { flow: Flow }) {
           <p className={tooMuch || frozen ? 'mt-1 text-[14px] font-medium text-neg' : 'mt-1 text-[14px] text-ink-2'}>
             {frozen ? 'Your card is frozen' : tooMuch ? 'Insufficient balance' : `Balance ${formatBalance(balance)}`}
           </p>
-          <input aria-label="Note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={60} placeholder="Add a note" className="mt-5 h-11 w-60 rounded-full bg-surface px-4 text-center text-[16px] outline-none" />
+          <input aria-label="Note" enterKeyHint="done" autoCapitalize="sentences" onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} value={note} onChange={(e) => setNote(e.target.value)} maxLength={60} placeholder="Add a note" className="mt-5 h-11 w-60 rounded-full bg-surface px-4 text-center text-[16px] outline-none" />
         </div>
 
         <Keypad onKey={(k) => setAmount((a) => nextAmount(a, k))} />
-        <Button className="mt-3" disabled={!(value > 0) || tooMuch || frozen} onClick={() => setReview(true)}>Review</Button>
+        <Button className="mt-3" disabled={!(value > 0) || tooMuch || frozen} onClick={() => openReview(true)}>Review</Button>
       </div>
 
-      <Sheet open={review} onClose={() => setReview(false)} title="Check the details">
+      <Sheet open={review} onClose={closeReview} title="Check the details">
         <div className="divide-y divide-line overflow-hidden rounded-3xl bg-surface">
           <Row label="Amount" value={<b className="text-[17px] text-ink">{formatBalance(value)}</b>} />
           <Row label={flow === 'request' ? 'From' : 'To'} value={name} />
@@ -202,7 +220,7 @@ export function SavedPaymentsScreen() {
   const navigate = useNavigate()
   const { savedPayments, addSavedPayment, removeSavedPayment } = usePrototype()
   const { toast } = useToast()
-  const [adding, setAdding] = useState(false)
+  const [adding, setAdding, closeAdding] = useBackState<boolean>('adding')
   const [label, setLabel] = useState('')
   const [number, setNumber] = useState(US_PHONE_PREFIX)
   const valid = !!label.trim() && isValidUSPhone(number)
@@ -212,7 +230,7 @@ export function SavedPaymentsScreen() {
     if (!valid) return
     addSavedPayment({ label: label.trim(), number, provider: 'other' })
     toast('Saved', 'success')
-    setAdding(false)
+    closeAdding()
     setLabel('')
     setNumber(US_PHONE_PREFIX)
   }
@@ -228,15 +246,15 @@ export function SavedPaymentsScreen() {
               <div className="min-w-0 flex-1">
                 <Row icon={<Avatar name={p.label} />} label={p.label} detail={formatUSPhoneDisplay(p.number)} chevron={false} onClick={() => navigate(routes.pay, { state: { recipient: p.number, label: p.label } })} />
               </div>
-              <IconButton label={`Remove ${p.label}`} className="bg-canvas text-ink-2" onClick={() => removeSavedPayment(p.id)}><Trash2 className="size-4" /></IconButton>
+              <IconButton label={`Remove ${p.label}`} className="bg-canvas text-ink-2" onClick={() => window.confirm(`Remove ${p.label}?`) && removeSavedPayment(p.id)}><Trash2 className="size-4" /></IconButton>
             </div>
           ))}
         </Group>
       )}
-      <Sheet open={adding} onClose={() => setAdding(false)} title="New saved payment">
+      <Sheet open={!!adding} onClose={closeAdding} title="New saved payment">
         <form onSubmit={save} className="space-y-4">
-          <Field label="Name" value={label} onChange={(e) => setLabel(e.target.value)} maxLength={32} placeholder="Water company" />
-          <Field label="Phone number" type="tel" inputMode="tel" value={number} onChange={(e) => setNumber(formatUSPhoneInput(e.target.value))} />
+          <Field label="Name" value={label} onChange={(e) => setLabel(e.target.value)} autoCapitalize="words" autoComplete="off" maxLength={32} placeholder="Water company" />
+          <Field label="Phone number" type="tel" inputMode="tel" autoComplete="off" value={number} onChange={(e) => setNumber(formatUSPhoneInput(e.target.value))} />
           <Button type="submit" disabled={!valid}>Save</Button>
         </form>
       </Sheet>
