@@ -18,24 +18,44 @@
   </header>
   <main id="main" class="container">
     <section class="intro">
-      <h1>Send money. None of it real.</h1>
-      <p class="lead">anchr is a banking app prototype you can use in your browser.</p>
+      <h1 class="rise">Send money. None of it real.</h1>
+      <p class="lead rise">A banking app prototype for your phone or browser.</p>
     </section>
-    <div class="panel"><div class="stack">
-      <figure class="shot"><img src="./screens/send.png" width="812" height="1780" alt="Send screen with 125 dollars entered"></figure>
-      <figure class="shot"><img src="./screens/cards.png" width="812" height="1780" alt="Cards screen showing a balance of 2,400 dollars"></figure>
-      <figure class="shot"><img src="./screens/pin.png" width="812" height="1780" alt="Screen for creating a four digit PIN"></figure>
+    <div class="panel rise"><div class="stack">
+      <figure class="shot rise"><img src="./screens/send.png" width="812" height="1780" alt="Send screen with 125 dollars entered"></figure>
+      <figure class="shot rise"><img src="./screens/home.png" width="812" height="1780" alt="Home screen with balance, activity and savings pots"></figure>
+      <figure class="shot rise"><img src="./screens/cards.png" width="812" height="1780" alt="Cards screen with a freeze switch"></figure>
     </div></div>
     <section class="tiles">
-      <article class="tile tile--wide"><div><h2>Pay a phone number</h2><p>Type an amount and a US number.</p></div><div class="frame"><img src="./screens/f-send.png" width="812" height="540" alt="Balance, amount and recipient fields" loading="lazy"></div></article>
-      <article class="tile tile--narrow"><div><h2>Watch it land</h2><p>Each transfer joins your activity.</p></div><div class="frame"><img src="./screens/f-activity.png" width="812" height="540" alt="A transfer, a deposit and a payment" loading="lazy"></div></article>
-      <article class="tile tile--narrow"><div><h2>Keep a card</h2><p>Balance, holder and expiry at a glance.</p></div><div class="frame"><img src="./screens/f-card.png" width="812" height="568" alt="A teal card with a 2,400 dollar balance" loading="lazy"></div></article>
-      <article class="tile tile--wide"><div><h2>Change your PIN</h2><p>Security also has silent mode and sessions.</p></div><div class="frame"><img src="./screens/f-secure.png" width="812" height="600" alt="Security menu" loading="lazy"></div></article>
+      <article class="tile tile--wide"><div><h2>Slide to send</h2><p>Let go early and it springs back.</p></div><div class="frame demo">
+        <p class="amount">$125</p>
+        <div class="slider" data-slider>
+          <span class="slider-text">Slide to send</span>
+          <button class="slider-knob" type="button" aria-label="Send the demo 125 dollars">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+        <p class="demo-status" role="status"></p>
+      </div></article>
+      <article class="tile tile--narrow"><div><h2>Freeze your card</h2><p>Frozen cards can’t pay bills.</p></div><div class="frame demo">
+        <div class="card" data-card>
+          <span class="card-brand">VISA</span>
+          <span class="card-balance num">$2,400.00</span>
+          <span class="card-foot"><span>JORDAN REYES</span><span class="num">•••• 4782</span></span>
+          <span class="frost" aria-hidden="true"><span>Frozen</span></span>
+        </div>
+        <label class="freeze">Freeze card <input type="checkbox" role="switch" data-freeze></label>
+      </div></article>
+      <article class="tile tile--narrow"><div><h2>Watch it land</h2><p>Each transfer joins your activity.</p></div><div class="frame"><img src="./screens/f-activity.png" width="812" height="540" alt="A transfer and a deposit in the activity list" loading="lazy"></div></article>
+      <article class="tile tile--wide"><div><h2>See where it went</h2><p>Spending, grouped by category.</p></div><div class="frame"><img src="./screens/f-insights.png" width="812" height="580" alt="Total spent with a bar for each category" loading="lazy"></div></article>
+      <article class="tile tile--wide"><div><h2>Put money aside</h2><p>Save toward something in pots.</p></div><div class="frame"><img src="./screens/f-pots.png" width="812" height="580" alt="Two savings pots with progress bars" loading="lazy"></div></article>
+      <article class="tile tile--narrow"><div><h2>Keep it on your phone</h2><p>Open it there, then add it to your home screen.</p></div><div class="frame"><img src="./screens/f-home.png" width="812" height="580" alt="Balance with send, request and pay buttons" loading="lazy"></div></article>
     </section>
   </main>
   <footer class="container end">
     <p>No real money moves. What you type stays unencrypted in this browser, so don’t use your real bank PIN.</p>
     <a href="https://github.com/iamyugant/anchr">Source on GitHub</a>
   </footer>
+  <script type="module" src="./landing.ts"></script>
 </body>
 </html>

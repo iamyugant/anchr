@@ -8,8 +8,8 @@ h1, h2 { line-height: 1; }
 .nav { display: flex; align-items: center; justify-content: space-between; min-height: 72px; }
 .mark { font: var(--display-weight) var(--text-xl)/1 var(--font-display); letter-spacing: var(--tracking-display); text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 var(--space-lg); border-radius: var(--radius-pill); font-weight: 500; text-decoration: none; white-space: nowrap; background: var(--color-accent); color: var(--color-accent-ink); transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-short) var(--ease-out); }
-.btn:hover { background: var(--color-accent-deep); }
-.btn:active { transform: translateY(2px); }
+@media (hover: hover) and (pointer: fine) { .btn:hover { background: var(--color-accent-deep); } }
+.btn:active { transform: scale(0.97); }
 .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
 .intro { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-xl); align-items: end; padding-block: var(--space-xl); }
 .intro h1 { font-size: clamp(3rem, 7vw, 5.5rem); line-height: 0.95; }
@@ -32,9 +32,41 @@ h1, h2 { line-height: 1; }
 .end { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-md); padding-block: var(--space-xl); }
 .end p { max-width: 62ch; font-size: var(--text-sm); color: var(--color-ink-2); }
 .end a { display: inline-flex; align-items: center; min-height: 44px; }
+/* Live pieces: the two things a visitor can try here. */
+.demo { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-md); padding-bottom: var(--space-lg); }
+.amount { font: var(--display-weight) var(--text-3xl)/1 var(--font-display); letter-spacing: var(--tracking-display); font-variant-numeric: tabular-nums; }
+.slider { position: relative; width: min(100%, 360px); height: 64px; border-radius: var(--radius-pill); background: var(--color-accent-deep); color: var(--color-accent-ink); user-select: none; }
+.slider-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding-left: var(--space-xl); font-weight: 500; }
+.slider-knob { position: absolute; left: 4px; top: 4px; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: var(--radius-pill); background: var(--color-mint); color: var(--color-night); cursor: grab; touch-action: none; }
+.slider-knob:active { cursor: grabbing; }
+.demo-status { min-height: 1.55em; }
+.card { position: relative; overflow: hidden; width: min(100%, 300px); aspect-ratio: 1.586; display: flex; flex-direction: column; justify-content: space-between; padding: var(--space-md); border-radius: var(--radius-card); background: linear-gradient(135deg, var(--color-night), var(--color-accent)); color: var(--color-accent-ink); box-shadow: var(--shadow-card); }
+.card-brand { align-self: flex-end; font-weight: 500; }
+.card-balance { font: var(--display-weight) var(--text-xl)/1 var(--font-display); }
+.card-foot { display: flex; justify-content: space-between; font-size: var(--text-xs); }
+.frost { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--color-frost); color: var(--color-frost-ink); backdrop-filter: blur(3px); opacity: 0; transform: scale(1.05); transition: opacity 300ms var(--ease-strong), transform 300ms var(--ease-strong); }
+.frost span { padding: var(--space-xs) var(--space-md); border-radius: var(--radius-pill); background: var(--color-accent-ink); font-weight: 500; }
+.card[data-frozen] .frost { opacity: 1; transform: none; }
+.freeze { display: flex; align-items: center; gap: var(--space-sm); min-height: 44px; font-weight: 500; cursor: pointer; }
+.freeze input { appearance: none; position: relative; width: 52px; height: 32px; margin: 0; border-radius: var(--radius-pill); background: var(--color-rule); cursor: pointer; transition: background-color var(--dur-short) ease; }
+.freeze input::after { content: ""; position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: var(--radius-pill); background: var(--color-accent-ink); transition: transform var(--dur-short) var(--ease-strong); }
+.freeze input:checked { background: var(--color-accent); }
+.freeze input:checked::after { transform: translateX(20px); }
+
+/* Entrance, once per visit. `translate` leaves each phone's own offset alone. */
+@keyframes rise { from { opacity: 0; translate: 0 24px; } }
+.rise { animation: rise 600ms var(--ease-strong) backwards; }
+.lead.rise { animation-delay: 60ms; }
+.panel.rise { animation-delay: 120ms; }
+.shot.rise:nth-child(1) { animation-delay: 220ms; }
+.shot.rise:nth-child(2) { animation-delay: 180ms; }
+.shot.rise:nth-child(3) { animation-delay: 260ms; }
+/* Tiles arrive as they are scrolled to. The script adds these, so nothing is hidden without it. */
+.tile.wait { opacity: 0; transform: translateY(32px); }
+.tile.arrive { transition: opacity 500ms var(--ease-strong), transform 600ms var(--ease-strong); }
 @media (max-width: 60rem) {
   .intro { grid-template-columns: minmax(0, 1fr); gap: var(--space-md); }
   .stack { height: 360px; padding-inline: var(--space-md); }
   .tile--wide, .tile--narrow { grid-column: 1 / -1; }
 }
-@media (max-width: 40rem) { .container { --gutter: 16px; } .stack { height: 320px; padding-top: var(--space-lg); } .stack .shot:nth-child(1) { grid-column: 1 / 7; transform: translateY(40px); } .stack .shot:nth-child(2) { grid-column: 7 / 13; transform: none; } .stack .shot:nth-child(3) { display: none; } .tile { height: auto; } .tile .frame { height: auto; } .tile img { height: auto; } }
+@media (max-width: 40rem) { .container { --gutter: 16px; } .stack { height: 320px; padding-top: var(--space-lg); } .stack .shot:nth-child(1) { grid-column: 1 / 7; transform: translateY(40px); } .stack .shot:nth-child(2) { grid-column: 7 / 13; transform: none; } .stack .shot:nth-child(3) { display: none; } .tile { height: auto; } .tile .frame { height: auto; } .tile img { height: auto; } .demo { padding-top: var(--space-xs); } }
