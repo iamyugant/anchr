@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { CalendarClock, Check, Plus, Trash2 } from 'lucide-react'
 
 import { AmountDisplay, Keypad } from '@/components/app/money'
-import { Avatar, Button, EmptyState, Field, Group, IconButton, Row, Screen, Segmented, Sheet, Toggle } from '@/components/app/ui'
+import { Avatar, Button, EmptyState, Field, Group, IconButton, Row, Screen, Segmented, Sheet, Toggle, Needed } from '@/components/app/ui'
 import { useBack, useBackState } from '@/lib/back'
 import { available, cardBlock, inDays, monthSpend, round, safeToSpend, shortDay, splitShares } from '@/lib/finance'
 import { nextAmount } from '@/lib/money'
@@ -41,7 +41,7 @@ export function SplitScreen() {
       <AmountDisplay amount={amount} />
       <p className="mb-3 text-center text-[14px] text-ink-2">{ready ? `${formatBalance(shares[0])} each` : 'Enter the total and pick people'}</p>
       <Keypad onKey={(k) => setAmount((a) => nextAmount(a, k))} />
-      <Group title="Split with" action={<button type="button" onClick={() => navigate(routes.savedPayments)} className="press rounded-full bg-sunken px-3.5 py-1.5 text-[13px] font-semibold">Add people</button>}>
+      <Group title="Split with" action={<button type="button" onClick={() => navigate(routes.savedPayments)} className="press hit hit-tall rounded-full bg-sunken px-3.5 py-1.5 text-[13px] font-semibold">Add people</button>}>
         {savedPayments.map((p) => {
           const index = chosen.indexOf(p.id)
           return (
@@ -55,10 +55,10 @@ export function SplitScreen() {
             </button>
           )
         })}
-        <div className="flex min-h-16 items-center justify-between px-4 py-3">
+        <label className="cursor-pointer flex min-h-16 items-center justify-between px-4 py-3">
           <span className="text-[15px] font-medium">Include my share</span>
           <Toggle label="Include my share" checked={includeMe} onChange={() => setIncludeMe((v) => !v)} />
-        </div>
+        </label>
       </Group>
     </Screen>
   )
@@ -125,6 +125,7 @@ export function ScheduledScreen() {
           <Field label="Amount in dollars" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, '').match(/^\d{0,6}(\.\d{0,2})?/)?.[0] ?? '')} inputMode="decimal" placeholder="60" />
           <Field label="First payment" type="date" value={first} min={inDays(1)} onChange={(e) => setFirst(e.target.value)} />
           <Segmented label="How often" options={['Monthly', 'Weekly'] as const} value={every} onChange={setEvery} />
+          <Needed items={[!name.trim() && 'who to pay', !(Number(amount) > 0) && 'an amount', !first && 'a first date']} />
           <Button type="submit" disabled={!valid}>Schedule</Button>
         </form>
       </Sheet>
@@ -209,9 +210,9 @@ export function AffordScreen() {
           <p className="pt-3 text-[14px] text-ink-2">Type a price to see what it changes.</p>
         )}
       </div>
-      <div className="no-scrollbar -mx-4 my-3 flex gap-2 overflow-x-auto px-4">
+      <div className="my-3 flex flex-wrap justify-center gap-x-2 gap-y-3">
         {spendCategories.map((c) => (
-          <button key={c} type="button" aria-pressed={c === category} onClick={() => setCategory(c)} className={cn('press shrink-0 rounded-full px-4 py-2 text-[13px] font-semibold', c === category ? 'bg-brand text-white' : 'bg-surface')}>{c}</button>
+          <button key={c} type="button" aria-pressed={c === category} onClick={() => setCategory(c)} className={cn('press hit hit-y shrink-0 rounded-full px-4 py-2 text-[13px] font-semibold', c === category ? 'bg-brand text-white' : 'bg-surface')}>{c}</button>
         ))}
       </div>
       <Keypad onKey={(k) => setAmount((a) => nextAmount(a, k))} />

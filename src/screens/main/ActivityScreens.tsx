@@ -8,7 +8,7 @@ import { useMounted } from '@/components/app/motion'
 import { AmountDisplay, Keypad, TransactionList } from '@/components/app/money'
 import { useBackState } from '@/lib/back'
 import { categoryOf, dayLabel, nextAmount } from '@/lib/money'
-import { Balance, Button, EmptyState, Field, Group, IconButton, Screen, Segmented, Sheet } from '@/components/app/ui'
+import { Balance, Button, EmptyState, Field, Group, IconButton, Screen, Segmented, Sheet, Needed } from '@/components/app/ui'
 import { routes } from '@/lib/routes'
 import { formatBalance, usePrototype, type Goal, type Transaction } from '@/prototype/PrototypeProvider'
 import { useToast } from '@/prototype/ToastProvider'
@@ -42,7 +42,7 @@ export function ActivityScreen() {
         <Search className="size-4 text-ink-2" aria-hidden />
         <input type="search" enterKeyHint="search" aria-label="Search activity" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search name, category or note" className="min-w-0 flex-1 bg-transparent text-[16px] outline-none" />
       </label>
-      <button type="button" onClick={exportCsv} className="press mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-full bg-sunken text-[13px] font-semibold"><Download className="size-4" /> Download statement</button>
+      <button type="button" onClick={exportCsv} className="press hit mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-full bg-sunken text-[13px] font-semibold"><Download className="size-4" /> Download statement</button>
       <div className="mt-3">
         <Segmented label="Filter transactions" options={filters} value={filter} onChange={setFilter} />
       </div>
@@ -189,6 +189,7 @@ export function PotsScreen() {
         <form onSubmit={create} className="space-y-4">
           <Field label="Name" value={name} onChange={(e) => setName(e.target.value)} placeholder="New bike" maxLength={32} />
           <Field label="Target in dollars" value={target} onChange={(e) => setTarget(e.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" placeholder="600" />
+          <Needed items={[!name.trim() && 'a name', !(Number(target) > 0) && 'a target']} />
           <Button type="submit" disabled={!name.trim() || !(Number(target) > 0)}>Create pot</Button>
         </form>
       </Sheet>

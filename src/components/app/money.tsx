@@ -107,7 +107,7 @@ export function AmountDisplay({ amount, error }: { amount: string; error?: boole
   const [whole, decimals] = amount.split('.')
   const text = `${Number(whole || 0).toLocaleString('en-US')}${decimals !== undefined ? `.${decimals}` : ''}`
   return (
-    <p aria-live="polite" className={cn('flex justify-center font-semibold tracking-tight transition-colors', text.length > 7 ? 'text-[48px]' : 'text-[68px]', error ? 'shake text-neg' : !amount && 'text-ink-2/50')}>
+    <p aria-live="polite" className={cn('flex justify-center font-semibold tracking-tight transition-colors', text.length > 7 ? 'text-[48px]' : 'text-[68px]', error ? 'shake text-neg' : !amount && 'text-ink-2/80')}>
       <span className="sr-only">${text}</span>
       <span aria-hidden>$</span>
       {[...text].map((char, i) => (
@@ -126,6 +126,10 @@ export function SlideToConfirm({ label, onConfirm }: { label: string; onConfirm:
   const at = useRef({ x: 0, velocity: 0, stop: () => {} })
   const samples = useRef(tracker())
   const [done, setDone] = useState(false)
+  const [asking, setAsking] = useState(false)
+  const moved = useRef(false)
+  const origin = useRef(0)
+  const verb = label.replace(/^Slide to /, '')
 
   const max = () => (track.current?.offsetWidth ?? 0) - 64
   // Pointer positions are in screen pixels; the phone mock is scaled.
@@ -144,6 +148,9 @@ export function SlideToConfirm({ label, onConfirm }: { label: string; onConfirm:
   }
 
   useEffect(() => () => at.current.stop(), [])
+  useEffect(() => {
+    if (done) place(max())
+  })
 
   const confirm = () => {
     if (done) return
@@ -162,6 +169,24 @@ export function SlideToConfirm({ label, onConfirm }: { label: string; onConfirm:
     else settle(0)
   }
 
+  // Dragging is never the only way: a tap or a screen reader's activate asks first.
+  if (asking && !done) {
+    return (
+      <div role="group" aria-label={label} className="grid h-16 grid-cols-2 items-center gap-2">
+        <Button tone="quiet" autoFocus onClick={() => setAsking(false)}>Not yet</Button>
+        <Button
+          onClick={() => {
+            setDone(true)
+            haptic([12, 40, 20])
+            onConfirm()
+          }}
+        >
+          {verb.charAt(0).toUpperCase() + verb.slice(1)} now
+        </Button>
+      </div>
+    )
+  }
+
   return (
     <div ref={track} className="relative h-16 w-full select-none rounded-full bg-brand-deep text-white">
       <span ref={text} className="absolute inset-0 flex items-center justify-center pl-8 text-[15px] font-semibold">{label}</span>
@@ -175,17 +200,21 @@ export function SlideToConfirm({ label, onConfirm }: { label: string; onConfirm:
           // Catch it wherever it is, even while it springs back.
           at.current.stop()
           start.current = e.clientX - at.current.x / ratio()
+          moved.current = false
+          origin.current = e.clientX
           samples.current = tracker()
           e.currentTarget.setPointerCapture(e.pointerId)
         }}
         onPointerMove={(e) => {
           if (start.current === null) return
           samples.current.add(e.clientX)
+          if (Math.abs(e.clientX - origin.current) > 8) moved.current = true
           const x = (e.clientX - start.current) * ratio()
           place(x < 0 ? rubberband(x, 120) : x > max() ? max() + rubberband(x - max(), 40) : x)
         }}
         onPointerUp={release}
         onPointerCancel={release}
+        onClick={(e) => !done && (e.detail === 0 || !moved.current) && setAsking(true)}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault()

@@ -42,7 +42,7 @@ export function HeldBanner({ hold, name, onCancel }: { hold: Hold; name: string;
       <p className="min-w-0 flex-1 text-[14px] font-medium">
         {formatBalance(hold.amount)} to {name} leaves in {clock(left)}
       </p>
-      <button type="button" onClick={onCancel} className="press rounded-full bg-brand-night px-4 py-2 text-[13px] font-semibold text-white">Cancel</button>
+      <button type="button" onClick={onCancel} className="press hit hit-y rounded-full bg-brand-night px-4 py-2 text-[13px] font-semibold text-white">Cancel</button>
     </div>
   )
 }

@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Award, Car, Copy, Home, Plus, Share, Users } from 'lucide-react'
 
-import { Button, EmptyState, Field, Group, IconButton, Row, Screen } from '@/components/app/ui'
+import { Button, EmptyState, Field, Group, IconButton, Row, Screen, Needed } from '@/components/app/ui'
 import { routes } from '@/lib/routes'
 import { usePrototype } from '@/prototype/PrototypeProvider'
 import { useToast } from '@/prototype/ToastProvider'
@@ -38,16 +38,19 @@ export function AddCarScreen() {
       back={routes.cars}
       title="Add car"
       footer={
-        <Button
-          disabled={!name.trim() || !plate.trim()}
-          onClick={() => {
-            addCar({ name: name.trim(), plate: plate.trim() })
-            toast('Car added', 'success')
-            back()
-          }}
-        >
-          Add car
-        </Button>
+        <>
+          <Needed items={[!name.trim() && 'a car name', !plate.trim() && 'a plate number']} />
+          <Button
+            disabled={!name.trim() || !plate.trim()}
+            onClick={() => {
+              addCar({ name: name.trim(), plate: plate.trim() })
+              toast('Car added', 'success')
+              back()
+            }}
+          >
+            Add car
+          </Button>
+        </>
       }
     >
       <div className="space-y-4">

@@ -15,7 +15,7 @@ export function SessionsScreen() {
   const { sessions, terminateSession } = usePrototype()
   const { toast } = useToast()
   return (
-    <Screen back={routes.secure} title="Active sessions" action={<button type="button" onClick={() => navigate(routes.paidServices)} className="press rounded-full bg-surface px-3 py-2 text-[13px] font-semibold">Services</button>}>
+    <Screen back={routes.secure} title="Active sessions" action={<button type="button" onClick={() => navigate(routes.paidServices)} className="press hit hit-tall rounded-full bg-surface px-3 py-2 text-[13px] font-semibold">Services</button>}>
       {sessions.length === 0 && <EmptyState icon={<Smartphone className="size-6" />} title="No active sessions" description="Signed in devices appear here." />}
       <div className="space-y-3">
         {sessions.map((s) => (
@@ -51,13 +51,13 @@ export function PaidServicesScreen() {
     <Screen back={routes.sessions} title="Paid services">
       <Group className="mt-0">
         {services.map((s) => (
-          <div key={s.id} className="flex items-center gap-3 px-4 py-4">
+          <label key={s.id} className="cursor-pointer flex items-center gap-3 px-4 py-4">
             <span className="flex-1">
               <span className="block text-[15px] font-medium">{s.name}</span>
               <span className="block text-[13px] text-ink-2">{s.cost}</span>
             </span>
             <Toggle label={s.name} checked={s.on} onChange={() => setServices((all) => all.map((x) => (x.id === s.id ? { ...x, on: !x.on } : x)))} />
-          </div>
+          </label>
         ))}
       </Group>
     </Screen>

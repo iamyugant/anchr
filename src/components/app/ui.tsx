@@ -37,7 +37,7 @@ type ScreenProps = {
 export function BackButton({ onClick, label = 'Go back' }: { onClick: () => void; label?: string }) {
   const Icon = isAndroid ? ArrowLeft : ChevronLeft
   return (
-    <button type="button" aria-label={label} onClick={onClick} className="press flex size-10 shrink-0 items-center justify-center rounded-full bg-surface">
+    <button type="button" aria-label={label} onClick={onClick} className="press hit flex size-10 shrink-0 items-center justify-center rounded-full bg-surface">
       <Icon className="size-5" />
     </button>
   )
@@ -91,7 +91,7 @@ export function Screen({ title, back, action, footer, children, tabbed, classNam
 
 export function IconButton({ label, className, children, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { label: string }) {
   return (
-    <button type="button" aria-label={label} className={cn('press flex size-10 shrink-0 items-center justify-center rounded-full bg-surface', className)} {...props}>
+    <button type="button" aria-label={label} className={cn('press hit flex size-10 shrink-0 items-center justify-center rounded-full bg-surface', className)} {...props}>
       {children}
     </button>
   )
@@ -117,6 +117,12 @@ export function Button({ tone = 'primary', loading, className, children, disable
       {loading ? <span className="spin size-5 rounded-full border-2 border-current border-t-transparent" aria-label="Working" /> : children}
     </button>
   )
+}
+
+/** Beside a grey button: what it is still waiting for. */
+export function Needed({ items }: { items: (string | false)[] }) {
+  const missing = items.filter(Boolean)
+  return <p aria-live="polite" className="mb-2 min-h-5 text-center text-[13px] text-ink-2">{missing.length ? `Still needed: ${missing.join(', ')}` : ''}</p>
 }
 
 export function Group({ title, action, children, className }: { title?: string; action?: ReactNode; children: ReactNode; className?: string }) {
@@ -199,7 +205,7 @@ export function Segmented<T extends string>({ options, value, onChange, label }:
     <div role="group" aria-label={label} className="relative flex rounded-full bg-sunken p-1">
       <span aria-hidden className="absolute inset-y-1 left-1 rounded-full bg-surface shadow-sm transition-transform duration-300 ease-[var(--ease-out)]" style={{ width: `calc((100% - 8px) / ${options.length})`, transform: `translateX(${index * 100}%)` }} />
       {options.map((o) => (
-        <button key={o} type="button" aria-pressed={o === value} onClick={() => onChange(o)} className={cn('relative h-9 flex-1 rounded-full text-[13px] font-semibold transition-colors', o === value ? 'text-ink' : 'text-ink-2')}>
+        <button key={o} type="button" aria-pressed={o === value} onClick={() => onChange(o)} className={cn('hit hit-y relative h-9 flex-1 rounded-full text-[13px] font-semibold transition-colors', o === value ? 'text-ink' : 'text-ink-2')}>
           {o}
         </button>
       ))}

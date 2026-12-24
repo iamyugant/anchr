@@ -156,6 +156,15 @@ html[data-theme='dark'] .app :focus-visible { outline-color: #5eead4; }
 html[data-theme='dark'].on-device, html[data-theme='dark'].on-device body { background: #0b1412; }
 .app input[type='date'] { -webkit-appearance: none; appearance: none; }
 
+/* A finger needs 48px even where the drawing is smaller. */
+.app .hit { position: relative; }
+.app .hit::after { content: ''; position: absolute; inset: -4px; }
+.app .hit-y::after { inset: -6px 0; }
+.app .hit-tall::after { inset: -8px 0; }
+/* No lone word on the last line. */
+.app h1, .app h2 { text-wrap: balance; }
+.app p { text-wrap: pretty; }
+
 .press { transition: transform 140ms var(--ease-out), background-color 160ms ease, opacity 160ms ease; }
 .press:active:not(:disabled) { transform: scale(0.97); transition-duration: 80ms; }
 .app :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
@@ -209,7 +218,7 @@ html[data-theme='dark'].on-device, html[data-theme='dark'].on-device body { back
 /* Floating chrome is a material: content scrolls underneath it. */
 .material { background: color-mix(in srgb, var(--surface) 72%, transparent); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); border: 1px solid rgb(255 255 255 / 0.6); }
 .bar::before {
-  content: ''; position: absolute; inset: 0 0 -16px; z-index: -1; opacity: 0; transition: opacity 200ms ease;
+  content: ''; position: absolute; pointer-events: none; inset: 0 0 -16px; z-index: -1; opacity: 0; transition: opacity 200ms ease;
   background: linear-gradient(var(--canvas) 30%, color-mix(in srgb, var(--canvas) 70%, transparent));
   -webkit-backdrop-filter: blur(16px) saturate(180%); backdrop-filter: blur(16px) saturate(180%);
   -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent);

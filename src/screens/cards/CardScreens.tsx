@@ -6,7 +6,7 @@ import { CreditCard, Eye, EyeOff, List, Pencil, Plus, Receipt, Snowflake } from 
 
 import { BankCard } from '@/components/app/BankCard'
 import { TransactionList } from '@/components/app/money'
-import { Button, EmptyState, Field, Group, IconButton, Row, Screen, Segmented, Toggle } from '@/components/app/ui'
+import { Button, EmptyState, Field, Group, IconButton, Row, Screen, Segmented, Toggle, Needed } from '@/components/app/ui'
 import { cn } from '@/lib/utils'
 import { routes } from '@/lib/routes'
 import { formatBalance, usePrototype } from '@/prototype/PrototypeProvider'
@@ -65,7 +65,7 @@ export function CardsScreen() {
           </div>
 
           <Group>
-            <div className="flex items-center gap-3 px-4 py-3">
+            <label className="cursor-pointer flex items-center gap-3 px-4 py-3">
               <span className="flex size-10 items-center justify-center rounded-full bg-canvas text-brand"><Snowflake className="size-[18px]" /></span>
               <span className="flex-1">
                 <span className="block text-[15px] font-medium">Freeze card</span>
@@ -79,17 +79,17 @@ export function CardsScreen() {
                   toast(card.frozen ? 'Card unfrozen' : 'Card frozen', 'success')
                 }}
               />
-            </div>
+            </label>
           </Group>
 
           <Group title="Limits">
-            <div className="flex items-center justify-between gap-3 px-4 py-3">
+            <label className="cursor-pointer flex items-center justify-between gap-3 px-4 py-3">
               <span>
                 <span className="block text-[15px] font-medium">Online payments</span>
                 <span className="block text-[13px] text-ink-2">Turn off to stop bill payments</span>
               </span>
               <Toggle label="Online payments" checked={onlinePayments} onChange={() => setPreference('onlinePayments', !onlinePayments)} />
-            </div>
+            </label>
             <div className="px-4 py-3">
               <p className="mb-2 flex justify-between text-[15px] font-medium">
                 <span>Monthly limit</span>
@@ -99,7 +99,7 @@ export function CardsScreen() {
             </div>
           </Group>
 
-          <Group title="Recent" action={<button type="button" onClick={() => navigate(routes.cardMonitoring)} className="press rounded-full bg-sunken px-3.5 py-1.5 text-[13px] font-semibold">Monitoring</button>}>
+          <Group title="Recent" action={<button type="button" onClick={() => navigate(routes.cardMonitoring)} className="press hit hit-tall rounded-full bg-sunken px-3.5 py-1.5 text-[13px] font-semibold">Monitoring</button>}>
             <TransactionList items={transactions.slice(0, 3)} />
           </Group>
         </>
@@ -120,16 +120,19 @@ export function AddCardScreen() {
       back={routes.cards}
       title="Add card"
       footer={
-        <Button
-          disabled={number.length < 16 || !holder.trim()}
-          onClick={() => {
-            addCard({ last4: number.slice(-4), holder: holder.trim().toUpperCase(), expires: '09/28' })
-            toast('Card added', 'success')
-            back()
-          }}
-        >
-          Add card
-        </Button>
+        <>
+          <Needed items={[number.length < 16 && `${16 - number.length} more card digits`, !holder.trim() && 'the name on the card']} />
+          <Button
+            disabled={number.length < 16 || !holder.trim()}
+            onClick={() => {
+              addCard({ last4: number.slice(-4), holder: holder.trim().toUpperCase(), expires: '09/28' })
+              toast('Card added', 'success')
+              back()
+            }}
+          >
+            Add card
+          </Button>
+        </>
       }
     >
       <div className="space-y-4">

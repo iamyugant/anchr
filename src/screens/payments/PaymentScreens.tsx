@@ -10,7 +10,7 @@ import { Clock, Contact, Plus, Trash2, Wallet } from 'lucide-react'
 
 import { AmountDisplay, Keypad, SlideToConfirm, SuccessMark } from '@/components/app/money'
 import { nextAmount } from '@/lib/money'
-import { Avatar, Button, EmptyState, Field, Group, BackButton, IconButton, Row, Screen, Sheet } from '@/components/app/ui'
+import { Avatar, Button, EmptyState, Field, Group, BackButton, IconButton, Row, Screen, Sheet, Needed } from '@/components/app/ui'
 import { US_PHONE_PLACEHOLDER, US_PHONE_PREFIX, formatUSPhoneDisplay, formatUSPhoneInput, isValidUSPhone } from '@/lib/phone'
 import { routes } from '@/lib/routes'
 import { formatBalance, usePrototype, type Transaction } from '@/prototype/PrototypeProvider'
@@ -208,6 +208,18 @@ export function PendingScreen() {
   const { pendingRequests, acceptPending, declinePending } = state
   const spendable = available(state)
   const { toast } = useToast()
+  const [payingId, setPaying, closePaying] = useBackState<string>('payRequest')
+  const paying = pendingRequests.find((p) => p.id === payingId)
+  const [last, setLast] = useState(paying)
+  if (paying && paying !== last) setLast(paying)
+
+  const pay = () => {
+    if (!paying) return
+    const result = acceptPending(paying.id)
+    if (result === 'sent') toast(`Paid ${formatBalance(paying.amount)} to ${paying.from}`, 'success')
+    if (result === 'held') toast(`Waits ${waitLabel(state.anchorSeconds)}. Cancel it on Home.`, 'success')
+    closePaying()
+  }
 
   return (
     <Screen back={routes.main} title="Pending">
@@ -225,6 +237,7 @@ export function PendingScreen() {
                 tone="quiet"
                 className="h-12"
                 onClick={() => {
+                  if (!window.confirm(`Decline ${p.from}'s request for ${formatBalance(p.amount)}?`)) return
                   declinePending(p.id)
                   toast('Request declined')
                 }}
@@ -234,10 +247,7 @@ export function PendingScreen() {
               <Button
                 className="h-12"
                 disabled={p.amount > spendable}
-                onClick={() => {
-                  acceptPending(p.id)
-                  toast(`Paid ${formatBalance(p.amount)} to ${p.from}`, 'success')
-                }}
+                onClick={() => setPaying(p.id)}
               >
                 Pay
               </Button>
@@ -245,6 +255,19 @@ export function PendingScreen() {
           </article>
         ))}
       </div>
+      <Sheet open={!!paying} onClose={closePaying} title="Pay this request">
+        {last && (
+          <>
+            <div className="divide-y divide-line overflow-hidden rounded-3xl bg-surface">
+              <Row label="To" value={last.from} />
+              <Row label="Amount" value={<b className="text-[17px] text-ink">{formatBalance(last.amount)}</b>} />
+              <Row label="Balance after" value={formatBalance(spendable - last.amount)} />
+              {state.anchorOver !== null && last.amount >= state.anchorOver && <Row label="Anchor hold" value={`Waits ${waitLabel(state.anchorSeconds)}, you can cancel`} />}
+            </div>
+            <div className="mt-4">{paying && <SlideToConfirm label="Slide to pay" onConfirm={pay} />}</div>
+          </>
+        )}
+      </Sheet>
     </Screen>
   )
 }
@@ -288,6 +311,7 @@ export function SavedPaymentsScreen() {
         <form onSubmit={save} className="space-y-4">
           <Field label="Name" value={label} onChange={(e) => setLabel(e.target.value)} autoCapitalize="words" autoComplete="off" maxLength={32} placeholder="Water company" />
           <Field label="Phone number" type="tel" inputMode="tel" autoComplete="off" value={number} onChange={(e) => setNumber(formatUSPhoneInput(e.target.value))} />
+          <Needed items={[!label.trim() && 'a name', !isValidUSPhone(number) && 'a 10-digit number']} />
           <Button type="submit" disabled={!valid}>Save</Button>
         </form>
       </Sheet>

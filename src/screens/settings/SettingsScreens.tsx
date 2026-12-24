@@ -62,10 +62,10 @@ function Preferences() {
       </Group>
       {unlockable && (
         <Group title="Sign in">
-          <div className="flex items-center justify-between gap-3 px-4 py-3">
+          <label className="cursor-pointer flex items-center justify-between gap-3 px-4 py-3">
             <span className="text-[15px] font-medium">Unlock with Face ID or fingerprint</span>
             <Toggle label="Unlock with Face ID or fingerprint" checked={!!passkey} onChange={() => void toggleUnlock()} />
-          </div>
+          </label>
         </Group>
       )}
       <Button tone="danger" className="mt-5" onClick={reset}><RotateCcw className="size-4" /> Reset demo data</Button>

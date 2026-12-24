@@ -36,7 +36,7 @@ export function HomeScreen() {
     <Screen tabbed>
       <div className={animate ? 'stagger' : undefined}>
         <div style={at(0)} className="flex items-center gap-3 py-2">
-          <button type="button" aria-label="Your account" onClick={() => navigate(routes.account)} className="press rounded-full">
+          <button type="button" aria-label="Your account" onClick={() => navigate(routes.account)} className="press hit rounded-full">
             <Avatar name={name} />
           </button>
           <p className="min-w-0 flex-1 truncate text-[17px] font-semibold">Hi, {name.split(' ')[0]}</p>
@@ -51,12 +51,12 @@ export function HomeScreen() {
           <span aria-hidden className="absolute -right-24 -top-24 size-72 rounded-full bg-[radial-gradient(closest-side,rgb(20_184_166/0.45),transparent)]" />
           <div className="relative flex items-center gap-2 text-[14px] text-white/70">
             Total balance
-            <button type="button" aria-label={hideBalance ? 'Show balance' : 'Hide balance'} aria-pressed={hideBalance} onClick={toggleHideBalance} className="press -m-2 flex size-10 items-center justify-center">
+            <button type="button" aria-label={hideBalance ? 'Show balance' : 'Hide balance'} aria-pressed={hideBalance} onClick={toggleHideBalance} className="press hit z-10 -m-2 flex size-10 items-center justify-center">
               {hideBalance ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
             </button>
           </div>
           <Balance value={balance} className="relative mt-1 text-[44px] font-semibold leading-none tracking-tight" />
-          <button type="button" onClick={() => navigate(routes.scheduled)} className="press relative mt-2 rounded-full bg-white/[0.12] px-3 py-1.5 text-[13px] font-medium">
+          <button type="button" onClick={() => navigate(routes.scheduled)} className="press hit hit-tall relative mt-2 rounded-full bg-white/[0.12] px-3 py-1.5 text-[13px] font-medium">
             Safe to spend <span className={hideBalance ? 'blur-[6px]' : undefined}>{formatBalance(safeToSpend(state))}</span>
           </button>
           <div className="relative mt-6 grid grid-cols-4">
@@ -154,7 +154,7 @@ export function HomeScreen() {
 
 function More({ label, onClick }: { label: string; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="press rounded-full bg-sunken px-3.5 py-1.5 text-[13px] font-semibold">
+    <button type="button" onClick={onClick} className="press hit hit-tall rounded-full bg-sunken px-3.5 py-1.5 text-[13px] font-semibold">
       {label}
     </button>
   )

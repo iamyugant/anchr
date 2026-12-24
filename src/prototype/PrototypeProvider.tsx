@@ -19,7 +19,7 @@ export type PendingRequest = { id: string; from: string; amount: number; status:
 export type Goal = { id: string; name: string; saved: number; target: number }
 
 export type Scheduled = { id: string; name: string; amount: number; every: 'week' | 'month'; next: string }
-export type Hold = { id: string; amount: number; recipient: string; type: 'payment' | 'transfer'; note?: string; releaseAt: number }
+export type Hold = { id: string; amount: number; recipient: string; type: 'payment' | 'transfer'; note?: string; releaseAt: number; request?: PendingRequest }
 export type SendResult = { status: 'sent'; tx: Transaction } | { status: 'held'; hold: Hold } | null
 
 export type PrototypeState = {
@@ -82,7 +82,7 @@ type PrototypeActions = {
   releaseHolds: () => Transaction[]
   cancelHold: (id: string) => void
   requestMoney: (amount: number, recipient: string, note?: string) => Transaction
-  acceptPending: (id: string) => void
+  acceptPending: (id: string) => 'sent' | 'held' | null
   declinePending: (id: string) => void
   addGoal: (name: string, target: number) => void
   /** Positive moves money from the balance into the pot, negative takes it back. */
@@ -269,7 +269,12 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
           return tx
         })
       },
-      cancelHold: (id) => update((s) => ({ ...s, holds: s.holds.filter((h) => h.id !== id) })),
+      cancelHold: (id) =>
+        update((s) => {
+          const request = s.holds.find((h) => h.id === id)?.request
+          // A cancelled payment leaves the request waiting again.
+          return { ...s, holds: s.holds.filter((h) => h.id !== id), pendingRequests: request ? [request, ...s.pendingRequests] : s.pendingRequests }
+        }),
       runScheduled: (early) => {
         const paid: Transaction[] = []
         const today = isoDay()
@@ -300,10 +305,18 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
       },
       // A pending request is someone asking you for money, so accepting it pays them.
       acceptPending: (id) => {
-        const req = ref.current.pendingRequests.find((p) => p.id === id)
-        if (!req || req.amount > available(ref.current)) return
+        const now = ref.current
+        const req = now.pendingRequests.find((p) => p.id === id)
+        if (!req || req.amount > available(now)) return null
+        const rest = (s: PrototypeState) => ({ ...s, pendingRequests: s.pendingRequests.filter((p) => p.id !== id) })
+        if (now.anchorOver !== null && req.amount >= now.anchorOver) {
+          const hold: Hold = { id: newId(), amount: req.amount, recipient: req.from, type: 'transfer', releaseAt: Date.now() + now.anchorSeconds * 1000, request: req }
+          update((s) => ({ ...rest(s), holds: [...s.holds, hold] }))
+          return 'held'
+        }
         const tx = newTx({ type: 'transfer', amount: req.amount, counterparty: req.from, status: 'completed', category: 'Transfers' })
-        update((s) => spend({ ...s, pendingRequests: s.pendingRequests.filter((p) => p.id !== id) }, tx))
+        update((s) => spend(rest(s), tx))
+        return 'sent'
       },
       declinePending: (id) =>
         update((s) => ({ ...s, pendingRequests: s.pendingRequests.filter((p) => p.id !== id) })),

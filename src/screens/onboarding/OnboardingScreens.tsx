@@ -108,7 +108,7 @@ export function WalkthroughScreen() {
     <div className="flex h-full flex-col">
       <StatusBar />
       <div className="flex justify-end px-4">
-        <button type="button" onClick={finish} className="press h-10 rounded-full px-4 text-[14px] font-semibold text-ink-2">Skip</button>
+        <button type="button" onClick={finish} className="press hit h-10 rounded-full px-4 text-[14px] font-semibold text-ink-2">Skip</button>
       </div>
       <div ref={scroller} onScroll={(e) => setStep(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))} className="no-scrollbar flex min-h-0 flex-1 snap-x snap-mandatory overflow-x-auto">
         {slides.map(({ title, desc, icon: Icon }, i) => (
