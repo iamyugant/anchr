@@ -1,150 +1,181 @@
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Globe, HelpCircle, Info, LogOut, Monitor, QrCode, Shield, Smartphone, User } from 'lucide-react'
+import { BellOff, Check, Globe, HelpCircle, Info, KeyRound, LogOut, Monitor, Pencil, Phone, QrCode, Receipt, Shield, User } from 'lucide-react'
 
 import { AnchorLogo } from '@/components/fintech/icons/AnchorLogo'
-import { NavHeader } from '@/components/fintech/layout/NavHeader'
-import { ScreenShell } from '@/components/fintech/layout/ScreenShell'
-import { ListRow } from '@/components/fintech/ui/Primitives'
+import { Avatar, Button, Field, Group, Row, Screen, Sheet } from '@/components/app/ui'
+import { formatUSPhoneDisplay, formatUSPhoneInput, isValidUSPhone, US_PHONE_PREFIX } from '@/lib/phone'
 import { routes } from '@/lib/routes'
 import { usePrototype } from '@/prototype/PrototypeProvider'
 import { useToast } from '@/prototype/ToastProvider'
 
 export function SettingsScreen() {
   const navigate = useNavigate()
-
+  const rows = [
+    ['Account', User, routes.account],
+    ['My QR code', QrCode, routes.qr],
+    ['Security', Shield, routes.secure],
+    ['Language', Globe, routes.language],
+    ['Help', HelpCircle, routes.help],
+    ['About', Info, routes.about],
+  ] as const
   return (
-    <ScreenShell header={<NavHeader title="Settings" />}>
-      <ListRow label="Account" icon={<User className="size-5" />} onClick={() => navigate(routes.account)} />
-      <ListRow label="My QR code" icon={<QrCode className="size-5" />} onClick={() => navigate(routes.qr)} />
-      <ListRow label="Security" icon={<Shield className="size-5" />} onClick={() => navigate(routes.secure)} />
-      <ListRow label="Language" icon={<Globe className="size-5" />} onClick={() => navigate(routes.language)} />
-      <ListRow label="Help" icon={<HelpCircle className="size-5" />} onClick={() => navigate(routes.help)} />
-      <ListRow label="About" icon={<Info className="size-5" />} onClick={() => navigate(routes.about)} />
-    </ScreenShell>
+    <Screen back title="Settings">
+      <Group className="mt-0">
+        {rows.map(([label, Icon, path]) => (
+          <Row key={label} label={label} icon={<Icon className="size-[18px]" />} onClick={() => navigate(path)} />
+        ))}
+      </Group>
+    </Screen>
   )
 }
 
 export function AccountScreen() {
   const navigate = useNavigate()
-  const { signOut, phone } = usePrototype()
+  const { signOut, phone, name, setName, setPhone } = usePrototype()
   const { toast } = useToast()
+  const [editing, setEditing] = useState<'name' | 'phone' | null>(null)
+  const [draft, setDraft] = useState('')
+  const valid = editing === 'phone' ? isValidUSPhone(draft) : !!draft.trim()
+
+  const save = (e: FormEvent) => {
+    e.preventDefault()
+    if (!valid) return
+    if (editing === 'phone') setPhone(draft)
+    else setName(draft.trim())
+    setEditing(null)
+    toast('Saved', 'success')
+  }
 
   return (
-    <ScreenShell header={<NavHeader title="Account" />}>
-      <div className="flex flex-col items-center px-8 py-10">
-        <div className="flex size-24 items-center justify-center rounded-full bg-[#0F766E] text-[32px] font-bold text-white">
-          JR
-        </div>
-        <h2 className="mt-4 text-[22px] font-bold">Jordan Reyes</h2>
-        <p className="text-[#78716C]">{phone || '+1 (555) 123-4567'}</p>
+    <Screen back title="Account">
+      <div className="flex flex-col items-center py-6 text-center">
+        <Avatar name={name} className="size-24 bg-brand text-[30px] text-white" />
+        <p className="mt-4 max-w-full break-words text-[24px] font-semibold tracking-tight">{name}</p>
+        <p className="text-[14px] text-ink-2">{phone ? formatUSPhoneDisplay(phone) : 'No phone number'}</p>
       </div>
-      <ListRow label="Edit profile" onClick={() => toast('Profile editor coming soon', 'info')} />
-      <ListRow label="Change phone" onClick={() => toast('Phone change coming soon', 'info')} />
-      <ListRow
-        label="Sign out"
-        destructive
-        icon={<LogOut className="size-5" />}
+      <Group className="mt-0">
+        <Row label="Edit name" icon={<Pencil className="size-[18px]" />} onClick={() => { setDraft(name); setEditing('name') }} />
+        <Row label="Change phone" icon={<Phone className="size-[18px]" />} onClick={() => { setDraft(phone || US_PHONE_PREFIX); setEditing('phone') }} />
+      </Group>
+      <Button
+        tone="danger"
+        className="mt-5"
         onClick={() => {
           signOut()
-          toast('Signed out', 'info')
+          toast('Signed out')
           navigate(routes.signIn)
         }}
-      />
-    </ScreenShell>
+      >
+        <LogOut className="size-4" /> Sign out
+      </Button>
+      <Sheet open={!!editing} onClose={() => setEditing(null)} title={editing === 'phone' ? 'Change phone' : 'Edit name'}>
+        <form onSubmit={save} className="space-y-4">
+          <Field
+            label={editing === 'phone' ? 'Phone number' : 'Full name'}
+            value={draft}
+            maxLength={40}
+            onChange={(e) => setDraft(editing === 'phone' ? formatUSPhoneInput(e.target.value) : e.target.value)}
+          />
+          <Button type="submit" disabled={!valid}>Save</Button>
+        </form>
+      </Sheet>
+    </Screen>
   )
 }
 
 export function QRScreen() {
+  const { name } = usePrototype()
   return (
-    <ScreenShell header={<NavHeader title="My QR code" />}>
-      <div className="flex flex-col items-center px-8 py-12">
-        <div className="flex size-52 items-center justify-center rounded-3xl border-2 border-[#0F766E] bg-white shadow-sm">
-          <QrCode className="size-36 text-[#1C1917]" strokeWidth={1} />
-        </div>
-        <p className="mt-6 text-center text-[15px] text-[#78716C]">Scan to pay Jordan Reyes</p>
+    <Screen back title="My QR code">
+      <div className="pop flex flex-col items-center rounded-[32px] bg-surface px-6 py-10">
+        <Avatar name={name} className="size-14" />
+        <p className="mt-3 max-w-full break-words text-center text-[18px] font-semibold">{name}</p>
+        <QrCode aria-label="Sample QR code" className="mt-6 size-52" strokeWidth={1} />
+        <p className="mt-6 text-[13px] text-ink-2">Sample code for this demo</p>
       </div>
-    </ScreenShell>
+    </Screen>
   )
 }
 
 export function SecureScreen() {
   const navigate = useNavigate()
+  const rows = [
+    ['Change PIN', KeyRound, routes.changePin],
+    ['Silent mode', BellOff, routes.silentMode],
+    ['Active sessions', Monitor, routes.sessions],
+    ['Card monitoring', Receipt, routes.cardMonitoring],
+    ['Driving licence', User, routes.drivingLicence],
+  ] as const
   return (
-    <ScreenShell header={<NavHeader title="Security" />}>
-      <ListRow label="Change PIN" icon={<Shield className="size-5" />} onClick={() => navigate(routes.changePin)} />
-      <ListRow label="Silent mode" icon={<Smartphone className="size-5" />} onClick={() => navigate(routes.silentMode)} />
-      <ListRow label="Active sessions" icon={<Monitor className="size-5" />} onClick={() => navigate(routes.sessions)} />
-      <ListRow label="Card monitoring" icon={<Shield className="size-5" />} onClick={() => navigate(routes.cardMonitoring)} />
-      <ListRow label="Driving licence" onClick={() => navigate(routes.drivingLicence)} />
-    </ScreenShell>
+    <Screen back title="Security">
+      <Group className="mt-0">
+        {rows.map(([label, Icon, path]) => (
+          <Row key={label} label={label} icon={<Icon className="size-[18px]" />} onClick={() => navigate(path)} />
+        ))}
+      </Group>
+    </Screen>
   )
 }
 
+const faqs = [
+  { q: 'How do I pay a bill?', a: 'Tap Pay on Home, or pick someone under Pay again.' },
+  { q: 'How do I freeze my card?', a: 'Open the Cards tab and turn on Freeze card.' },
+  { q: 'Is my data secure?', a: 'This is a demo. What you type stays unencrypted in this browser, so do not use real details.' },
+]
+
 export function HelpScreen() {
-  const faqs = [
-    { q: 'How do I pay a bill?', a: 'Tap Pay on home, or select a saved payment to pre-fill the recipient.' },
-    { q: 'How do I add a card?', a: 'Go to Categories → Cards → tap + to add a new card.' },
-    { q: 'Is my data secure?', a: 'Yes — PIN protection, session monitoring, and encrypted transactions.' },
-  ]
   return (
-    <ScreenShell header={<NavHeader title="Help" />}>
-      {faqs.map((faq) => (
-        <div key={faq.q} className="border-b border-[#F5F5F4] px-5 py-4">
-          <p className="font-medium">{faq.q}</p>
-          <p className="mt-1 text-[14px] leading-relaxed text-[#78716C]">{faq.a}</p>
-        </div>
-      ))}
-    </ScreenShell>
+    <Screen back title="Help">
+      <Group className="mt-0">
+        {faqs.map((faq) => (
+          <details key={faq.q} className="group border-b border-canvas px-4 last:border-0">
+            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between text-[15px] font-medium">
+              {faq.q}
+              <span aria-hidden className="text-[22px] text-brand transition-transform duration-200 group-open:rotate-45">+</span>
+            </summary>
+            <p className="pop pb-4 text-[14px] leading-relaxed text-ink-2">{faq.a}</p>
+          </details>
+        ))}
+      </Group>
+    </Screen>
   )
 }
 
 export function LanguageScreen() {
-  const { toast } = useToast()
   const [selected, setSelected] = useState('English')
-  const langs = ['English', 'Español', 'Français']
-
   return (
-    <ScreenShell header={<NavHeader title="Language" />}>
-      {langs.map((lang) => (
-        <ListRow
-          key={lang}
-          label={lang}
-          value={lang === selected ? '✓' : undefined}
-          onClick={() => {
-            setSelected(lang)
-            toast(`Language set to ${lang}`, 'success')
-          }}
-        />
-      ))}
-    </ScreenShell>
+    <Screen back title="Language">
+      <Group className="mt-0">
+        {['English', 'Español', 'Français'].map((lang) => (
+          <Row key={lang} label={lang} chevron={false} value={lang === selected ? <Check aria-label="Selected" className="size-5 text-brand" /> : undefined} onClick={() => setSelected(lang)} />
+        ))}
+      </Group>
+      <p className="mt-3 px-1 text-[13px] text-ink-2">Preview only. The demo text stays in English.</p>
+    </Screen>
   )
 }
 
 export function AboutScreen() {
   return (
-    <ScreenShell header={<NavHeader title="About" />}>
-      <div className="flex flex-col items-center px-8 py-16">
+    <Screen back title="About">
+      <div className="flex flex-col items-center rounded-[32px] bg-surface px-6 py-12 text-center">
         <AnchorLogo size="md" variant="brand" />
-        <h2 className="mt-4 text-[20px] font-bold">anchr</h2>
-        <p className="text-[#78716C]">Version 1.0</p>
-        <p className="mt-8 text-center text-[14px] leading-relaxed text-[#78716C]">
-          Your mobile banking prototype — pay, send, and manage money in one place.
-        </p>
+        <p className="mt-4 text-[22px] font-semibold">anchr</p>
+        <p className="text-[14px] text-ink-2">Version 2.0</p>
+        <p className="mt-6 text-[14px] leading-relaxed text-ink-2">A mobile banking prototype. No real money moves.</p>
       </div>
-    </ScreenShell>
+    </Screen>
   )
 }
 
 export function DrivingLicenceScreen() {
   return (
-    <ScreenShell header={<NavHeader title="Driving licence" />}>
-      <div className="mx-4 mt-6 rounded-2xl bg-[#F5F5F4] p-6">
-        <p className="text-[12px] font-semibold uppercase tracking-wide text-[#78716C]">Licence number</p>
-        <p className="mt-1 text-[18px] font-bold">CA D1234567</p>
-        <p className="mt-4 text-[12px] font-semibold uppercase tracking-wide text-[#78716C]">Expires</p>
-        <p className="mt-1 font-medium">09/2028</p>
-      </div>
-    </ScreenShell>
+    <Screen back title="Driving licence">
+      <Group className="mt-0">
+        <Row label="Licence number" value="CA D1234567" />
+        <Row label="Expires" value="09/2028" />
+      </Group>
+    </Screen>
   )
 }

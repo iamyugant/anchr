@@ -1,367 +1,233 @@
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Check, Clock, Plus, Wallet } from 'lucide-react'
+import { ChevronLeft, Clock, Plus, Trash2, Wallet } from 'lucide-react'
 
-import { NavHeader } from '@/components/fintech/layout/NavHeader'
-import { ScreenBody, ScreenFooter, ScreenShell } from '@/components/fintech/layout/ScreenShell'
-import { EmptyState, ListRow, PrimaryButton } from '@/components/fintech/ui/Primitives'
-import {
-  US_PHONE_PLACEHOLDER,
-  US_PHONE_PREFIX,
-  formatUSPhoneDisplay,
-  formatUSPhoneInput,
-  isValidUSPhone,
-} from '@/lib/phone'
+import { AmountDisplay, Keypad, SlideToConfirm, SuccessMark } from '@/components/app/money'
+import { nextAmount } from '@/lib/money'
+import { Avatar, Button, EmptyState, Field, Group, IconButton, Row, Screen, Sheet } from '@/components/app/ui'
+import { US_PHONE_PLACEHOLDER, US_PHONE_PREFIX, formatUSPhoneDisplay, formatUSPhoneInput, isValidUSPhone } from '@/lib/phone'
 import { routes } from '@/lib/routes'
-import { formatBalance, usePrototype } from '@/prototype/PrototypeProvider'
+import { formatBalance, usePrototype, type Transaction } from '@/prototype/PrototypeProvider'
 import { useToast } from '@/prototype/ToastProvider'
 
-type PayLocationState = { recipient?: string; label?: string }
+type Flow = 'pay' | 'send' | 'request' | 'transfer'
 
-function AmountForm({
-  title,
-  backTo,
-  onSubmit,
-  submitLabel,
-  flowType,
-}: {
-  title: string
-  backTo: string
-  onSubmit: (amount: string, recipient: string) => boolean
-  submitLabel: string
-  flowType: 'payment' | 'transfer' | 'request'
-}) {
-  const { balance } = usePrototype()
+const copy = {
+  pay: { title: 'Pay', slide: 'Slide to pay', done: 'Payment sent' },
+  send: { title: 'Send', slide: 'Slide to send', done: 'Money sent' },
+  request: { title: 'Request', slide: 'Slide to request', done: 'Request sent' },
+  transfer: { title: 'Transfer', slide: 'Slide to transfer', done: 'Transfer complete' },
+}
+
+/** Recipient, then amount, then slide to confirm. */
+function MoneyFlow({ flow }: { flow: Flow }) {
+  const navigate = useNavigate()
   const location = useLocation()
-  const state = (location.state as PayLocationState | null) ?? {}
+  const prefill = (location.state as { recipient?: string; label?: string } | null) ?? {}
+  const { balance, savedPayments, cards, sendMoney, requestMoney } = usePrototype()
+  const { toast } = useToast()
+
+  const [step, setStep] = useState<'who' | 'amount'>(prefill.recipient ? 'amount' : 'who')
+  const [recipient, setRecipient] = useState(prefill.recipient ?? US_PHONE_PREFIX)
   const [amount, setAmount] = useState('')
-  const [recipient, setRecipient] = useState(state.recipient ?? US_PHONE_PREFIX)
+  const [note, setNote] = useState('')
+  const [review, setReview] = useState(false)
+  const [done, setDone] = useState<Transaction | null>(null)
 
-  const parsed = parseFloat(amount)
-  const insufficient = parsed > balance
-  const canSubmit = parsed > 0 && isValidUSPhone(recipient) && (flowType === 'request' || !insufficient)
-  const [loading, setLoading] = useState(false)
+  const value = Number(amount)
+  const tooMuch = flow !== 'request' && value > balance
+  // A frozen card blocks bill payments, not account transfers.
+  const frozen = flow === 'pay' && !!cards[0]?.frozen
+  const name = savedPayments.find((p) => p.number === recipient)?.label ?? formatUSPhoneDisplay(recipient)
 
-  const handleSubmit = async () => {
-    if (!canSubmit || loading) return
-    setLoading(true)
-    await new Promise((resolve) => setTimeout(resolve, 650))
-    const ok = onSubmit(amount, recipient)
-    if (!ok) setLoading(false)
+  const submit = () => {
+    setTimeout(() => {
+      const tx = flow === 'request'
+        ? requestMoney(value, recipient, note.trim() || undefined)
+        : sendMoney(value, recipient, flow === 'pay' ? 'payment' : 'transfer', note.trim() || undefined)
+      setReview(false)
+      if (tx) setDone(tx)
+      else toast('Insufficient balance', 'error')
+    }, 600)
   }
 
-  return (
-    <ScreenShell variant="fixed" header={<NavHeader title={title} backTo={backTo} />}>
-      <ScreenBody className="px-6 pt-6">
-        <div className="mb-6 rounded-xl bg-[#F0FDFA] px-4 py-3">
-          <p className="text-[12px] font-medium uppercase tracking-wide text-[#78716C]">Available balance</p>
-          <p className="text-[22px] font-bold text-[#0F766E]">{formatBalance(balance)}</p>
-        </div>
-
-        {state.label && (
-          <p className="mb-4 text-[14px] text-[#78716C]">
-            Paying <span className="font-medium text-[#1C1917]">{state.label}</span>
-          </p>
-        )}
-
-        <label className="block">
-          <span className="text-[12px] font-semibold uppercase tracking-wide text-[#78716C]">Amount</span>
-          <div className="relative mt-2">
-            <span className="absolute left-0 top-1/2 -translate-y-1/2 text-[32px] font-bold text-[#78716C]">$</span>
-            <input
-              type="text"
-              inputMode="decimal"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ''))}
-              placeholder="0.00"
-              className="w-full border-b-2 border-[#E7E5E4] bg-transparent py-3 pl-8 text-[32px] font-bold outline-none focus:border-[#0F766E]"
-            />
+  if (done) {
+    return (
+      <Screen footer={<Button onClick={() => navigate(routes.main)}>Back to home</Button>}>
+        <div className="flex h-full flex-col items-center justify-center text-center">
+          <SuccessMark />
+          <div className="stagger mt-8">
+            <h1 className="text-[26px] font-semibold tracking-tight">{copy[flow].done}</h1>
+            <p className="mt-2 text-[40px] font-semibold tracking-tight">{formatBalance(done.amount)}</p>
+            <p className="mt-1 text-[15px] text-ink-2">{flow === 'request' ? 'from' : 'to'} {name}</p>
+            <p className="mt-6 text-[14px] text-ink-2">Balance {formatBalance(balance)}</p>
           </div>
-          {insufficient && (
-            <p className="mt-2 text-[13px] font-medium text-red-500">Insufficient balance</p>
-          )}
-        </label>
-        <label className="mt-10 block">
-          <span className="text-[12px] font-semibold uppercase tracking-wide text-[#78716C]">
-            Recipient / Phone
-          </span>
-          <input
-            type="tel"
-            inputMode="tel"
-            autoComplete="tel"
-            value={recipient}
-            onChange={(e) => setRecipient(formatUSPhoneInput(e.target.value))}
-            placeholder={US_PHONE_PLACEHOLDER}
-            className="mt-2 w-full rounded-xl border border-[#E7E5E4] bg-[#FAFAF9] px-4 py-3.5 text-[18px] outline-none focus:border-[#0F766E] focus:bg-white"
-          />
-        </label>
-      </ScreenBody>
-      <ScreenFooter>
-        <PrimaryButton
-          fullWidth
-          loading={loading}
-          disabled={!canSubmit}
-          onClick={handleSubmit}
-        >
-          {submitLabel}
-        </PrimaryButton>
-      </ScreenFooter>
-    </ScreenShell>
-  )
-}
-
-function SuccessScreen({
-  title,
-  detail,
-  onDone,
-}: {
-  title: string
-  detail?: string
-  onDone: () => void
-}) {
-  const { balance } = usePrototype()
-
-  return (
-    <ScreenShell variant="fixed">
-      <ScreenBody className="items-center justify-center px-8 text-center">
-        <div className="flex size-20 items-center justify-center rounded-full bg-[#F0FDFA]">
-          <Check className="size-10 text-[#0F766E]" strokeWidth={2.5} />
         </div>
-        <h2 className="mt-6 text-[24px] font-bold">{title}</h2>
-        {detail && <p className="mt-2 text-[15px] text-[#78716C]">{detail}</p>}
-        <p className="mt-4 text-[14px] text-[#78716C]">
-          New balance: <span className="font-bold text-[#1C1917]">{formatBalance(balance)}</span>
-        </p>
-      </ScreenBody>
-      <ScreenFooter>
-        <PrimaryButton fullWidth onClick={onDone}>
-          Back to home
-        </PrimaryButton>
-      </ScreenFooter>
-    </ScreenShell>
-  )
-}
+      </Screen>
+    )
+  }
 
-export function PayScreen() {
-  const navigate = useNavigate()
-  const { sendMoney } = usePrototype()
-  const { toast } = useToast()
-  const [done, setDone] = useState<{ amount: string; recipient: string } | null>(null)
-
-  if (done) {
+  if (step === 'who') {
+    const next = (e: FormEvent) => {
+      e.preventDefault()
+      if (isValidUSPhone(recipient)) setStep('amount')
+    }
     return (
-      <SuccessScreen
-        title="Payment sent!"
-        detail={`${formatBalance(parseFloat(done.amount))} sent successfully`}
-        onDone={() => navigate(routes.main)}
-      />
+      <Screen back title={copy[flow].title}>
+        <form onSubmit={next} className="space-y-3">
+          <Field label="Recipient phone number" type="tel" inputMode="tel" autoComplete="tel" value={recipient} onChange={(e) => setRecipient(formatUSPhoneInput(e.target.value))} placeholder={US_PHONE_PLACEHOLDER} />
+          <Button type="submit" disabled={!isValidUSPhone(recipient)}>Continue</Button>
+        </form>
+        {savedPayments.length > 0 && (
+          <Group title="Saved">
+            {savedPayments.map((p) => (
+              <Row
+                key={p.id}
+                icon={<Avatar name={p.label} />}
+                label={p.label}
+                detail={formatUSPhoneDisplay(p.number)}
+                onClick={() => {
+                  setRecipient(p.number)
+                  setStep('amount')
+                }}
+              />
+            ))}
+          </Group>
+        )}
+      </Screen>
     )
   }
 
   return (
-    <AmountForm
-      title="Pay"
-      backTo={routes.main}
-      submitLabel="Pay now"
-      flowType="payment"
-      onSubmit={(amount, recipient) => {
-        const ok = sendMoney(parseFloat(amount), recipient, 'payment')
-        if (!ok) {
-          toast('Insufficient balance', 'error')
-          return false
-        }
-        toast('Payment processed', 'success')
-        setDone({ amount, recipient })
-        return true
-      }}
-    />
+    <Screen>
+      <div className="pop flex h-full flex-col">
+        <div className="flex items-center gap-3 py-2">
+          <IconButton label="Change recipient" onClick={() => setStep('who')}>
+            <ChevronLeft className="size-5" />
+          </IconButton>
+          <Avatar name={name} />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[15px] font-semibold">{copy[flow].title} {flow === 'request' ? 'from' : 'to'} {name}</p>
+            <p className="truncate text-[13px] text-ink-2">{formatUSPhoneDisplay(recipient)}</p>
+          </div>
+        </div>
+
+        <div className="flex min-h-0 flex-1 flex-col items-center justify-center">
+          <AmountDisplay amount={amount} error={tooMuch} />
+          <p className={tooMuch || frozen ? 'mt-1 text-[14px] font-medium text-neg' : 'mt-1 text-[14px] text-ink-2'}>
+            {frozen ? 'Your card is frozen' : tooMuch ? 'Insufficient balance' : `Balance ${formatBalance(balance)}`}
+          </p>
+          <input aria-label="Note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={60} placeholder="Add a note" className="mt-5 h-11 w-60 rounded-full bg-surface px-4 text-center text-[14px] outline-none" />
+        </div>
+
+        <Keypad onKey={(k) => setAmount((a) => nextAmount(a, k))} />
+        <Button className="mt-3" disabled={!(value > 0) || tooMuch || frozen} onClick={() => setReview(true)}>Review</Button>
+      </div>
+
+      <Sheet open={review} onClose={() => setReview(false)} title="Check the details">
+        <div className="divide-y divide-line overflow-hidden rounded-3xl bg-surface">
+          <Row label="Amount" value={<b className="text-[17px] text-ink">{formatBalance(value)}</b>} />
+          <Row label={flow === 'request' ? 'From' : 'To'} value={name} />
+          {note.trim() && <Row label="Note" value={<span className="block max-w-[220px] break-words">{note.trim()}</span>} />}
+          {flow !== 'request' && <Row label="Balance after" value={formatBalance(balance - value)} />}
+        </div>
+        <div className="mt-4">{review && <SlideToConfirm label={copy[flow].slide} onConfirm={submit} />}</div>
+      </Sheet>
+    </Screen>
   )
 }
 
-export function SendScreen() {
-  const navigate = useNavigate()
-  const { sendMoney } = usePrototype()
-  const { toast } = useToast()
-  const [done, setDone] = useState<{ amount: string; recipient: string } | null>(null)
-
-  if (done) {
-    return (
-      <SuccessScreen
-        title="Transfer complete!"
-        detail={`${formatBalance(parseFloat(done.amount))} sent to ${formatUSPhoneDisplay(done.recipient)}`}
-        onDone={() => navigate(routes.main)}
-      />
-    )
-  }
-
-  return (
-    <AmountForm
-      title="Send"
-      backTo={routes.main}
-      submitLabel="Send money"
-      flowType="transfer"
-      onSubmit={(amount, recipient) => {
-        const ok = sendMoney(parseFloat(amount), recipient, 'transfer')
-        if (!ok) {
-          toast('Insufficient balance', 'error')
-          return false
-        }
-        toast('Money sent', 'success')
-        setDone({ amount, recipient })
-        return true
-      }}
-    />
-  )
-}
-
-export function RequestScreen() {
-  const navigate = useNavigate()
-  const { requestMoney } = usePrototype()
-  const { toast } = useToast()
-  const [done, setDone] = useState<{ amount: string; recipient: string } | null>(null)
-
-  if (done) {
-    return (
-      <SuccessScreen
-        title="Request sent!"
-        detail={`Requested ${formatBalance(parseFloat(done.amount))} from ${formatUSPhoneDisplay(done.recipient)}`}
-        onDone={() => navigate(routes.main)}
-      />
-    )
-  }
-
-  return (
-    <AmountForm
-      title="Request"
-      backTo={routes.main}
-      submitLabel="Request money"
-      flowType="request"
-      onSubmit={(amount, recipient) => {
-        requestMoney(parseFloat(amount), recipient)
-        toast('Request sent', 'success')
-        setDone({ amount, recipient })
-        return true
-      }}
-    />
-  )
-}
+export const PayScreen = () => <MoneyFlow flow="pay" />
+export const SendScreen = () => <MoneyFlow flow="send" />
+export const RequestScreen = () => <MoneyFlow flow="request" />
+export const TransferScreen = () => <MoneyFlow flow="transfer" />
 
 export function PendingScreen() {
-  const { pendingRequests, acceptPending } = usePrototype()
+  const { pendingRequests, balance, acceptPending, declinePending } = usePrototype()
   const { toast } = useToast()
 
   return (
-    <ScreenShell header={<NavHeader title="Pending" backTo={routes.main} />}>
-      {pendingRequests.length === 0 ? (
-        <EmptyState
-          icon={<Clock className="size-6" strokeWidth={2} />}
-          title="No pending requests"
-          description="When someone requests money from you, it will show up here."
-        />
-      ) : (
-        pendingRequests.map((p) => (
-          <div key={p.id} className="flex items-center justify-between border-b border-[#F5F5F4] px-5 py-4">
-            <div>
-              <p className="text-[16px] font-medium">{p.from}</p>
-              <p className="text-[14px] text-[#78716C]">{p.status}</p>
+    <Screen back={routes.main} title="Pending">
+      {pendingRequests.length === 0 && <EmptyState icon={<Clock className="size-6" />} title="No pending requests" description="When someone asks you for money, it shows up here." />}
+      <div className="space-y-3">
+        {pendingRequests.map((p) => (
+          <article key={p.id} className="pop rounded-3xl bg-surface p-4">
+            <div className="flex items-center gap-3">
+              <Avatar name={p.from} />
+              <p className="min-w-0 flex-1 text-[15px]"><b>{p.from}</b> asks for</p>
+              <p className="text-[20px] font-semibold">{formatBalance(p.amount)}</p>
             </div>
-            <div className="text-right">
-              <p className="text-[16px] font-bold">{formatBalance(p.amount)}</p>
-              <button
-                type="button"
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <Button
+                tone="quiet"
+                className="h-12"
+                onClick={() => {
+                  declinePending(p.id)
+                  toast('Request declined')
+                }}
+              >
+                Decline
+              </Button>
+              <Button
+                className="h-12"
+                disabled={p.amount > balance}
                 onClick={() => {
                   acceptPending(p.id)
-                  toast(`Accepted ${formatBalance(p.amount)}`, 'success')
+                  toast(`Paid ${formatBalance(p.amount)} to ${p.from}`, 'success')
                 }}
-                className="rounded-lg px-3 py-1.5 text-[14px] font-medium text-[#0F766E] active:bg-[#F0FDFA]"
               >
-                Accept
-              </button>
+                Pay
+              </Button>
             </div>
-          </div>
-        ))
-      )}
-    </ScreenShell>
+          </article>
+        ))}
+      </div>
+    </Screen>
   )
 }
 
 export function SavedPaymentsScreen() {
   const navigate = useNavigate()
-  const { savedPayments, addSavedPayment } = usePrototype()
+  const { savedPayments, addSavedPayment, removeSavedPayment } = usePrototype()
   const { toast } = useToast()
+  const [adding, setAdding] = useState(false)
+  const [label, setLabel] = useState('')
+  const [number, setNumber] = useState(US_PHONE_PREFIX)
+  const valid = !!label.trim() && isValidUSPhone(number)
 
-  return (
-    <ScreenShell
-      header={
-        <NavHeader
-          title="Saved payments"
-          backTo={routes.main}
-          rightAction={
-            <button
-              type="button"
-              aria-label="Add payment"
-              onClick={() => {
-                addSavedPayment({
-                  label: 'New',
-                  number: '+1 (555) 000-0000',
-                  provider: 'other',
-                })
-                toast('Payment added', 'success')
-              }}
-              className="flex size-10 items-center justify-center text-[#0F766E]"
-            >
-              <Plus className="size-5" />
-            </button>
-          }
-        />
-      }
-    >
-      {savedPayments.length === 0 ? (
-        <EmptyState
-          icon={<Wallet className="size-6" strokeWidth={2} />}
-          title="No saved payments"
-          description="Tap + to save a biller or recipient for quick pay."
-        />
-      ) : (
-        savedPayments.map((p) => (
-          <ListRow
-            key={p.id}
-            label={p.label}
-            value={formatUSPhoneDisplay(p.number)}
-            onClick={() => navigate(routes.pay, { state: { recipient: p.number, label: p.label } })}
-          />
-        ))
-      )}
-    </ScreenShell>
-  )
-}
-
-export function TransferScreen() {
-  const navigate = useNavigate()
-  const { sendMoney } = usePrototype()
-  const { toast } = useToast()
-  const [done, setDone] = useState(false)
-
-  if (done) {
-    return <SuccessScreen title="Transfer complete!" onDone={() => navigate(routes.main)} />
+  const save = (e: FormEvent) => {
+    e.preventDefault()
+    if (!valid) return
+    addSavedPayment({ label: label.trim(), number, provider: 'other' })
+    toast('Saved', 'success')
+    setAdding(false)
+    setLabel('')
+    setNumber(US_PHONE_PREFIX)
   }
 
   return (
-    <AmountForm
-      title="Transfer"
-      backTo={routes.main}
-      submitLabel="Transfer"
-      flowType="transfer"
-      onSubmit={(amount, recipient) => {
-        const ok = sendMoney(parseFloat(amount), recipient, 'transfer')
-        if (!ok) {
-          toast('Insufficient balance', 'error')
-          return false
-        }
-        toast('Transfer initiated', 'success')
-        setDone(true)
-        return true
-      }}
-    />
+    <Screen back={routes.main} title="Saved payments" action={<IconButton label="Add payment" onClick={() => setAdding(true)}><Plus className="size-5" /></IconButton>}>
+      {savedPayments.length === 0 ? (
+        <EmptyState icon={<Wallet className="size-6" />} title="No saved payments" description="Tap + to save a biller or person." />
+      ) : (
+        <Group className="mt-0">
+          {savedPayments.map((p) => (
+            <div key={p.id} className="flex items-center pr-3">
+              <div className="min-w-0 flex-1">
+                <Row icon={<Avatar name={p.label} />} label={p.label} detail={formatUSPhoneDisplay(p.number)} chevron={false} onClick={() => navigate(routes.pay, { state: { recipient: p.number, label: p.label } })} />
+              </div>
+              <IconButton label={`Remove ${p.label}`} className="bg-canvas text-ink-2" onClick={() => removeSavedPayment(p.id)}><Trash2 className="size-4" /></IconButton>
+            </div>
+          ))}
+        </Group>
+      )}
+      <Sheet open={adding} onClose={() => setAdding(false)} title="New saved payment">
+        <form onSubmit={save} className="space-y-4">
+          <Field label="Name" value={label} onChange={(e) => setLabel(e.target.value)} maxLength={32} placeholder="Water company" />
+          <Field label="Phone number" type="tel" inputMode="tel" value={number} onChange={(e) => setNumber(formatUSPhoneInput(e.target.value))} />
+          <Button type="submit" disabled={!valid}>Save</Button>
+        </form>
+      </Sheet>
+    </Screen>
   )
 }

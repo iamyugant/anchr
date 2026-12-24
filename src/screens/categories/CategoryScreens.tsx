@@ -1,10 +1,8 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Car, Home, Plus } from 'lucide-react'
+import { Award, Car, Copy, Home, Plus, Users } from 'lucide-react'
 
-import { NavHeader } from '@/components/fintech/layout/NavHeader'
-import { ScreenBody, ScreenFooter, ScreenShell } from '@/components/fintech/layout/ScreenShell'
-import { EmptyState, ListRow, PrimaryButton } from '@/components/fintech/ui/Primitives'
+import { Button, EmptyState, Field, Group, IconButton, Row, Screen } from '@/components/app/ui'
 import { routes } from '@/lib/routes'
 import { usePrototype } from '@/prototype/PrototypeProvider'
 import { useToast } from '@/prototype/ToastProvider'
@@ -12,44 +10,18 @@ import { useToast } from '@/prototype/ToastProvider'
 export function CarsScreen() {
   const navigate = useNavigate()
   const { cars } = usePrototype()
-
   return (
-    <ScreenShell
-      header={
-        <NavHeader
-          title="My cars"
-          backTo={routes.main}
-          rightAction={
-            <button
-              type="button"
-              aria-label="Add car"
-              onClick={() => navigate(routes.addCar)}
-              className="flex size-10 items-center justify-center text-[#0F766E]"
-            >
-              <Plus className="size-5" />
-            </button>
-          }
-        />
-      }
-    >
+    <Screen back={routes.main} title="My cars" action={<IconButton label="Add car" onClick={() => navigate(routes.addCar)}><Plus className="size-5" /></IconButton>}>
       {cars.length === 0 ? (
-        <EmptyState
-          icon={<Car className="size-6" strokeWidth={2} />}
-          title="No cars yet"
-          description="Tap + to add a vehicle and manage parking or toll payments."
-        />
+        <EmptyState icon={<Car className="size-6" />} title="No cars yet" description="Tap + to add a vehicle." />
       ) : (
-        cars.map((car) => (
-          <ListRow
-            key={car.id}
-            label={car.name}
-            value={car.plate}
-            icon={<Car className="size-5 text-[#f97316]" />}
-            onClick={() => navigate(`/cars/${car.id}`)}
-          />
-        ))
+        <Group className="mt-0">
+          {cars.map((car) => (
+            <Row key={car.id} icon={<Car className="size-[18px]" />} label={car.name} detail={car.plate} onClick={() => navigate(`/cars/${car.id}`)} />
+          ))}
+        </Group>
       )}
-    </ScreenShell>
+    </Screen>
   )
 }
 
@@ -59,159 +31,117 @@ export function AddCarScreen() {
   const { toast } = useToast()
   const [name, setName] = useState('')
   const [plate, setPlate] = useState('')
-
   return (
-    <ScreenShell variant="fixed" header={<NavHeader title="Add car" backTo={routes.cars} />}>
-      <ScreenBody className="px-6 pt-6">
-        <label className="block">
-          <span className="text-[12px] font-semibold uppercase tracking-wide text-[#979c9e]">Car name</span>
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="mt-2 w-full rounded-xl border border-[#e5e8ea] bg-[#f9fafb] px-4 py-3.5 text-[18px] outline-none focus:border-[#0F766E] focus:bg-white"
-            placeholder="Toyota Camry"
-          />
-        </label>
-        <label className="mt-6 block">
-          <span className="text-[12px] font-semibold uppercase tracking-wide text-[#979c9e]">Plate number</span>
-          <input
-            value={plate}
-            onChange={(e) => setPlate(e.target.value)}
-            className="mt-2 w-full rounded-xl border border-[#e5e8ea] bg-[#f9fafb] px-4 py-3.5 text-[18px] outline-none focus:border-[#0F766E] focus:bg-white"
-            placeholder="01 A 123 AA"
-          />
-        </label>
-      </ScreenBody>
-      <ScreenFooter>
-        <PrimaryButton
-          fullWidth
-          disabled={!name || !plate}
+    <Screen
+      back={routes.cars}
+      title="Add car"
+      footer={
+        <Button
+          disabled={!name.trim() || !plate.trim()}
           onClick={() => {
-            addCar({ name, plate })
+            addCar({ name: name.trim(), plate: plate.trim() })
             toast('Car added', 'success')
             navigate(routes.cars)
           }}
         >
           Add car
-        </PrimaryButton>
-      </ScreenFooter>
-    </ScreenShell>
+        </Button>
+      }
+    >
+      <div className="space-y-4">
+        <Field label="Car name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Toyota Camry" maxLength={40} />
+        <Field label="Plate number" value={plate} onChange={(e) => setPlate(e.target.value)} placeholder="CA 8ABC123" maxLength={12} />
+      </div>
+    </Screen>
   )
 }
 
 export function CarDetailScreen() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { cars } = usePrototype()
-  const car = cars.find((c) => c.id === id)
-
-  if (!car) {
-    return (
-      <ScreenShell header={<NavHeader title="Car" backTo={routes.cars} />}>
-        <p className="p-8 text-center text-[#979c9e]">Car not found</p>
-      </ScreenShell>
-    )
-  }
-
+  const car = usePrototype().cars.find((c) => c.id === id)
   return (
-    <ScreenShell variant="fixed" header={<NavHeader title={car.name} backTo={routes.cars} />}>
-      <ScreenBody className="items-center px-8 pt-10">
-        <div className="flex size-24 items-center justify-center rounded-3xl bg-[#fff7ed]">
-          <Car className="size-12 text-[#f97316]" />
+    <Screen back={routes.cars} title={car?.name ?? 'Car'} footer={car && <Button onClick={() => navigate(routes.pay)}>Pay for this car</Button>}>
+      {car ? (
+        <div className="pop flex flex-col items-center rounded-[32px] bg-surface px-6 py-12">
+          <span className="flex size-24 items-center justify-center rounded-full bg-mint text-brand-deep"><Car className="size-11" /></span>
+          <p className="mt-5 text-[22px] font-semibold">{car.name}</p>
+          <p className="mt-3 rounded-xl border-2 border-ink px-4 py-1.5 text-[18px] font-semibold tracking-widest">{car.plate}</p>
         </div>
-        <h2 className="mt-6 text-[22px] font-bold">{car.name}</h2>
-        <p className="mt-2 text-[#979c9e]">{car.plate}</p>
-      </ScreenBody>
-      <ScreenFooter>
-        <PrimaryButton fullWidth onClick={() => navigate(routes.pay)}>
-          Pay for car
-        </PrimaryButton>
-      </ScreenFooter>
-    </ScreenShell>
+      ) : (
+        <EmptyState icon={<Car className="size-6" />} title="Car not found" description="It may have been removed." />
+      )}
+    </Screen>
   )
 }
 
 export function HousesScreen() {
   const navigate = useNavigate()
   const { houses } = usePrototype()
-
   return (
-    <ScreenShell header={<NavHeader title="My houses" backTo={routes.main} />}>
-      {houses.map((house) => (
-        <ListRow
-          key={house.id}
-          label={house.name}
-          value={house.address}
-          icon={<Home className="size-5 text-[#0F766E]" />}
-          onClick={() => navigate(routes.pay)}
-        />
-      ))}
-    </ScreenShell>
+    <Screen back={routes.main} title="My houses">
+      <Group className="mt-0">
+        {houses.map((h) => (
+          <Row key={h.id} icon={<Home className="size-[18px]" />} label={h.name} detail={h.address} onClick={() => navigate(routes.pay)} />
+        ))}
+      </Group>
+    </Screen>
   )
 }
 
 export function AwardsScreen() {
   return (
-    <ScreenShell header={<NavHeader title="Awards" backTo={routes.main} />}>
-      <div className="p-4">
-        <div className="rounded-2xl bg-gradient-to-br from-[#0F766E] to-[#14B8A6] p-6 text-white">
-          <p className="text-[14px] opacity-80">Your rank</p>
-          <p className="mt-1 text-[48px] font-bold leading-none">#12</p>
-          <p className="mt-2 text-[14px] opacity-80">1,240 points this month</p>
-        </div>
-        {['Gold badge', 'Referral champion', 'Early adopter'].map((badge) => (
-          <div key={badge} className="mt-3 flex items-center gap-3 rounded-xl bg-[#f2f4f5] p-4">
-            <span className="text-2xl">🏆</span>
-            <span className="font-medium">{badge}</span>
-          </div>
-        ))}
+    <Screen back={routes.main} title="Awards">
+      <div className="on-dark rounded-[32px] bg-brand-night p-6 text-white">
+        <p className="text-[14px] text-white/70">Your rank this month</p>
+        <p className="mt-1 text-[56px] font-semibold leading-none tracking-tight">#12</p>
+        <p className="mt-2 text-[14px] text-mint">1,240 points</p>
       </div>
-    </ScreenShell>
+      <Group title="Badges">
+        {['Gold badge', 'Referral champion', 'Early adopter'].map((badge) => (
+          <Row key={badge} icon={<Award className="size-[18px]" />} label={badge} />
+        ))}
+      </Group>
+    </Screen>
   )
 }
 
 export function BonusesScreen() {
+  const navigate = useNavigate()
   const { bonuses } = usePrototype()
   return (
-    <ScreenShell header={<NavHeader title="Bonuses" backTo={routes.main} />}>
-      <div className="flex flex-col items-center px-8 py-20">
-        <p className="text-[64px] font-bold leading-none text-[#0F766E]">{bonuses}</p>
-        <p className="mt-3 text-[#979c9e]">Total bonus coins</p>
+    <Screen back={routes.main} title="Bonuses" footer={<Button onClick={() => navigate(routes.invite)}>Earn more coins</Button>}>
+      <div className="pop flex flex-col items-center rounded-[32px] bg-surface py-14">
+        <p className="text-[72px] font-semibold leading-none tracking-tight text-brand">{bonuses}</p>
+        <p className="mt-3 text-[14px] text-ink-2">bonus coins</p>
       </div>
-    </ScreenShell>
+    </Screen>
   )
 }
 
 export function InviteScreen() {
   const { inviteFriend, bonuses } = usePrototype()
   const { toast } = useToast()
-  const inviteLink = 'https://anchr.app/invite/ABC123'
+  const link = 'https://anchr.app/invite/ABC123'
 
-  const copyLink = async () => {
+  const copy = async () => {
     try {
-      await navigator.clipboard.writeText(inviteLink)
+      await navigator.clipboard.writeText(link)
       inviteFriend()
-      toast('Link copied! +100 coins earned', 'success')
+      toast('Link copied, 100 coins added', 'success')
     } catch {
-      inviteFriend()
-      toast('Link copied! +100 coins earned', 'success')
+      toast('Could not copy the link', 'error')
     }
   }
 
   return (
-    <ScreenShell variant="fixed" header={<NavHeader title="Invite friends" backTo={routes.main} />}>
-      <ScreenBody className="items-center px-8 pt-10 text-center">
-        <p className="text-[18px] leading-relaxed">Share your link and earn coins when friends join!</p>
-        <div className="mt-8 w-full rounded-xl bg-[#F5F5F4] px-4 py-3 font-mono text-[14px] text-[#1C1917]">
-          anchr.app/invite/ABC123
-        </div>
-        <p className="mt-4 text-[14px] text-[#78716C]">Current bonuses: {bonuses}</p>
-      </ScreenBody>
-      <ScreenFooter>
-        <PrimaryButton fullWidth onClick={copyLink}>
-          Copy link & earn (+100)
-        </PrimaryButton>
-      </ScreenFooter>
-    </ScreenShell>
+    <Screen back={routes.main} title="Invite friends" footer={<Button onClick={copy}><Copy className="size-4" /> Copy link</Button>}>
+      <div className="flex flex-col items-center rounded-[32px] bg-surface px-6 py-10 text-center">
+        <span className="flex size-20 items-center justify-center rounded-full bg-mint text-brand-deep"><Users className="size-9" /></span>
+        <p className="mt-5 text-[20px] font-semibold tracking-tight">Share your link, earn coins</p>
+        <p className="mt-4 rounded-full bg-canvas px-4 py-2 text-[14px]">anchr.app/invite/ABC123</p>
+        <p className="mt-4 text-[14px] text-ink-2">Coins so far <b className="text-ink">{bonuses}</b></p>
+      </div>
+    </Screen>
   )
 }

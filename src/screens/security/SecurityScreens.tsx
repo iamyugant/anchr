@@ -1,10 +1,9 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Smartphone } from 'lucide-react'
+import { Bell, BellOff, Smartphone } from 'lucide-react'
 
-import { NavHeader } from '@/components/fintech/layout/NavHeader'
-import { ScreenBody, ScreenFooter, ScreenShell } from '@/components/fintech/layout/ScreenShell'
-import { EmptyState, PrimaryButton } from '@/components/fintech/ui/Primitives'
+import { Button, EmptyState, Group, Screen, Toggle } from '@/components/app/ui'
+import { cn } from '@/lib/utils'
 import { routes } from '@/lib/routes'
 import { usePrototype } from '@/prototype/PrototypeProvider'
 import { useToast } from '@/prototype/ToastProvider'
@@ -14,99 +13,53 @@ export function SessionsScreen() {
   const navigate = useNavigate()
   const { sessions, terminateSession } = usePrototype()
   const { toast } = useToast()
-
   return (
-    <ScreenShell
-      header={
-        <NavHeader
-          title="Active sessions"
-          backTo={routes.settings}
-          rightAction={
-            <button
-              type="button"
-              onClick={() => navigate(routes.paidServices)}
-              className="px-1 text-[14px] font-medium text-[#0F766E]"
-            >
-              Services
-            </button>
-          }
-        />
-      }
-    >
-      <p className="px-5 py-2 text-[12px] font-medium uppercase tracking-wide text-[#979c9e]">
-        Profile information
-      </p>
-      {sessions.length === 0 ? (
-        <EmptyState
-          icon={<Smartphone className="size-6" strokeWidth={2} />}
-          title="No active sessions"
-          description="Devices signed in to your account will appear here."
-        />
-      ) : (
-        sessions.map((s) => (
-          <div key={s.id} className="border-b border-[#f2f4f5] px-5 py-4">
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0 flex-1">
-                <p className="font-medium">{s.device}</p>
-                <p className="mt-1 text-[12px] leading-relaxed text-[#979c9e]">{s.location}</p>
-              </div>
-              {s.active ? (
-                <span className="mt-1 size-2 shrink-0 rounded-full bg-[#0F766E]" />
-              ) : (
-                <span className="shrink-0 text-[14px] text-[#979c9e]">{s.time}</span>
-              )}
-            </div>
+    <Screen back={routes.secure} title="Active sessions" action={<button type="button" onClick={() => navigate(routes.paidServices)} className="press rounded-full bg-surface px-3 py-2 text-[13px] font-semibold">Services</button>}>
+      {sessions.length === 0 && <EmptyState icon={<Smartphone className="size-6" />} title="No active sessions" description="Signed in devices appear here." />}
+      <div className="space-y-3">
+        {sessions.map((s) => (
+          <article key={s.id} className="rounded-3xl bg-surface p-4">
+            <p className="text-[15px] font-semibold">{s.device}</p>
+            <p className="mt-0.5 text-[13px] text-ink-2">{s.location}</p>
+            <p className={cn('mt-1 text-[13px] font-medium', s.active ? 'text-pos' : 'text-ink-2')}>{s.active ? 'Active now' : `Last seen ${s.time}`}</p>
             {s.active && (
-              <PrimaryButton
-                className="mt-3 h-11 w-full text-[14px]"
+              <Button
+                tone="quiet"
+                className="mt-3 h-11 text-[14px] text-neg"
                 onClick={() => {
                   terminateSession(s.id)
-                  toast('Session terminated', 'success')
+                  toast('Session ended', 'success')
                 }}
               >
-                Terminate session
-              </PrimaryButton>
+                End session
+              </Button>
             )}
-          </div>
-        ))
-      )}
-    </ScreenShell>
+          </article>
+        ))}
+      </div>
+    </Screen>
   )
 }
 
 export function PaidServicesScreen() {
   const [services, setServices] = useState([
-    { id: '1', name: 'Traffic fines', paid: true, cost: "1000 so'm" },
-    { id: '2', name: 'Parking', paid: false, cost: "500 so'm" },
+    { id: '1', name: 'Traffic fines', on: true, cost: '$4.00 a month' },
+    { id: '2', name: 'Parking', on: false, cost: '$2.00 a month' },
   ])
-
   return (
-    <ScreenShell header={<NavHeader title="Paid services" backTo={routes.sessions} />}>
-      {services.map((s) => (
-        <button
-          key={s.id}
-          type="button"
-          onClick={() =>
-            setServices((prev) =>
-              prev.map((x) => (x.id === s.id ? { ...x, paid: !x.paid } : x)),
-            )
-          }
-          className="mx-4 mt-3 block w-[calc(100%-2rem)] rounded-2xl border border-[#f2f4f5] p-4 text-left transition-colors active:bg-[#f9fafb]"
-        >
-          <div className="flex items-center justify-between">
-            <p className="font-medium">{s.name}</p>
-            <div
-              className={`relative h-8 w-14 rounded-full transition-colors ${s.paid ? 'bg-[#0F766E]' : 'bg-[#e5e8ea]'}`}
-            >
-              <div
-                className={`absolute top-0.5 size-7 rounded-full bg-white shadow transition-transform ${s.paid ? 'translate-x-6' : 'translate-x-0.5'}`}
-              />
-            </div>
+    <Screen back={routes.sessions} title="Paid services">
+      <Group className="mt-0">
+        {services.map((s) => (
+          <div key={s.id} className="flex items-center gap-3 px-4 py-4">
+            <span className="flex-1">
+              <span className="block text-[15px] font-medium">{s.name}</span>
+              <span className="block text-[13px] text-ink-2">{s.cost}</span>
+            </span>
+            <Toggle label={s.name} checked={s.on} onChange={() => setServices((all) => all.map((x) => (x.id === s.id ? { ...x, on: !x.on } : x)))} />
           </div>
-          <p className="mt-2 text-[12px] text-[#979c9e]">Cost: {s.cost}</p>
-        </button>
-      ))}
-    </ScreenShell>
+        ))}
+      </Group>
+    </Screen>
   )
 }
 
@@ -115,77 +68,69 @@ export function ChangePinScreen() {
   const { setPin, verifyPin } = usePrototype()
   const { toast } = useToast()
   const [step, setStep] = useState<'current' | 'new' | 'confirm'>('current')
-  const [newPin, setNewPin] = useState('')
-  const [error, setError] = useState(false)
-
+  const [next, setNext] = useState('')
+  const [error, setError] = useState('')
   const titles = { current: 'Enter current PIN', new: 'Enter new PIN', confirm: 'Confirm new PIN' }
 
+  const fail = (message: string) => {
+    setError(message)
+    setTimeout(() => setError(''), 1200)
+  }
+
   return (
-    <ScreenShell variant="fixed" header={<NavHeader title="Change PIN" backTo={routes.settings} />}>
-      <ScreenBody className="overflow-hidden">
-        <PinPad
-          title={titles[step]}
-          error={error}
-          onComplete={(pin) => {
-            if (step === 'current') {
-              if (verifyPin(pin)) setStep('new')
-              else {
-                setError(true)
-                setTimeout(() => setError(false), 500)
-              }
-            } else if (step === 'new') {
-              setNewPin(pin)
-              setStep('confirm')
-            } else if (pin === newPin) {
-              setPin(pin)
-              toast('PIN updated', 'success')
-              navigate(routes.settings)
-            } else {
-              setError(true)
-              setTimeout(() => setError(false), 500)
-              setStep('new')
-            }
-          }}
-        />
-      </ScreenBody>
-    </ScreenShell>
+    <Screen back={routes.secure} title="Change PIN">
+      <PinPad
+        key={step}
+        title={titles[step]}
+        error={error}
+        onComplete={(pin) => {
+          if (step === 'current') {
+            if (verifyPin(pin)) setStep('new')
+            else fail('Incorrect PIN. Try again.')
+          } else if (step === 'new') {
+            setNext(pin)
+            setStep('confirm')
+          } else if (pin === next) {
+            setPin(pin)
+            toast('PIN updated', 'success')
+            navigate(routes.secure)
+          } else {
+            setStep('new')
+            toast('PINs did not match', 'error')
+          }
+        }}
+      />
+    </Screen>
   )
 }
 
 export function SilentModeScreen() {
-  const navigate = useNavigate()
   const { silentMode, toggleSilentMode } = usePrototype()
   const { toast } = useToast()
-
+  const Icon = silentMode ? BellOff : Bell
   return (
-    <ScreenShell variant="fixed" header={<NavHeader title="Silent mode" backTo={routes.settings} />}>
-      <ScreenBody className="items-center justify-center px-8 text-center">
-        <div
-          className={`flex size-24 items-center justify-center rounded-full ${silentMode ? 'bg-[#0F766E]' : 'bg-[#f2f4f5]'}`}
-        >
-          <span className="text-4xl">{silentMode ? '🔕' : '🔔'}</span>
-        </div>
-        <h2 className="mt-6 text-[20px] font-bold">
-          {silentMode ? 'Silent mode active' : 'Silent mode off'}
-        </h2>
-        <p className="mt-2 text-[15px] leading-relaxed text-[#979c9e]">
-          {silentMode
-            ? 'Notifications are paused until you turn silent mode off.'
-            : 'Pause notifications for a set time.'}
-        </p>
-      </ScreenBody>
-      <ScreenFooter>
-        <PrimaryButton
-          fullWidth
+    <Screen
+      back={routes.secure}
+      title="Silent mode"
+      footer={
+        <Button
+          tone={silentMode ? 'quiet' : 'primary'}
           onClick={() => {
-            toggleSilentMode()
-            toast(silentMode ? 'Silent mode off' : 'Silent for 1 hour', 'success')
-            if (silentMode) navigate(routes.settings)
+            toggleSilentMode(silentMode ? undefined : new Date(Date.now() + 3_600_000))
+            toast(silentMode ? 'Silent mode off' : 'Silent mode on', 'success')
           }}
         >
-          {silentMode ? 'Turn off silent mode' : 'Enable for 1 hour'}
-        </PrimaryButton>
-      </ScreenFooter>
-    </ScreenShell>
+          {silentMode ? 'Turn off silent mode' : 'Turn on silent mode'}
+        </Button>
+      }
+    >
+      <div className="flex h-full flex-col items-center justify-center text-center">
+        <span key={String(silentMode)} className={cn('pop flex size-28 items-center justify-center rounded-full', silentMode ? 'bg-brand text-white' : 'bg-surface text-brand')}>
+          <Icon className="size-11" />
+        </span>
+        <p className="mt-6 text-[22px] font-semibold tracking-tight">{silentMode ? 'Alerts are muted' : 'Alerts are on'}</p>
+        <p className="mt-2 max-w-[260px] text-[14px] text-ink-2">Silent mode pauses notifications until you turn it off.</p>
+      </div>
+    </Screen>
   )
 }

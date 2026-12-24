@@ -1,13 +1,28 @@
 import { AnchorWordmark } from '@/components/fintech/icons/AnchorLogo'
 import { PHONE_HEIGHT, PHONE_WIDTH, usePhoneScale } from '@/prototype/usePhoneScale'
 
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 
 type DeviceFrameProps = {
   children: ReactNode
 }
 
+const isPhone = () => window.matchMedia('(max-width: 500px)').matches
+
 export function DeviceFrame({ children }: DeviceFrameProps) {
+  const [phone, setPhone] = useState(isPhone)
+  useEffect(() => {
+    const query = window.matchMedia('(max-width: 500px)')
+    const sync = () => setPhone(query.matches)
+    query.addEventListener('change', sync)
+    return () => query.removeEventListener('change', sync)
+  }, [])
+
+  if (phone) return <div className="app relative h-dvh w-full overflow-clip">{children}</div>
+  return <Framed>{children}</Framed>
+}
+
+function Framed({ children }: DeviceFrameProps) {
   const { rootRef, headerRef, scale } = usePhoneScale()
 
   return (
@@ -16,7 +31,7 @@ export function DeviceFrame({ children }: DeviceFrameProps) {
         <div ref={headerRef} className="flex flex-col items-center gap-3 text-center">
           <AnchorWordmark />
           <h1 className="text-xl font-semibold text-white">Interactive Prototype</h1>
-          <p className="text-xs text-white/40">iPhone 17 Pro Max · Tap to explore</p>
+          <p className="text-xs text-white/40">Tap to explore</p>
         </div>
 
         <div
@@ -35,10 +50,10 @@ export function DeviceFrame({ children }: DeviceFrameProps) {
             <div className="absolute -left-[3px] top-[310px] h-[62px] w-[3px] rounded-l bg-[#3a3a3c]" />
             <div className="absolute -right-[3px] top-[260px] h-[86px] w-[3px] rounded-r bg-[#3a3a3c]" />
 
-            <div className="absolute inset-[12px] overflow-hidden rounded-[46px] bg-black">
+            <div className="absolute inset-[12px] overflow-clip rounded-[46px] bg-black">
               <div className="pointer-events-none absolute left-1/2 top-[11px] z-50 h-[37px] w-[126px] -translate-x-1/2 rounded-full bg-black" />
 
-              <div className="relative h-full w-full overflow-hidden bg-white">
+              <div className="app relative h-full w-full overflow-clip">
                 {children}
               </div>
 

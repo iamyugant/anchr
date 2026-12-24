@@ -18,6 +18,14 @@ function spaFallback(): Plugin {
 export default defineConfig({
   base: process.env.GITHUB_PAGES === "true" ? "/anchr/" : "/",
   plugins: [react(), spaFallback()],
+  build: {
+    rollupOptions: {
+      input: {
+        app: path.resolve(__dirname, "index.html"),
+        landing: path.resolve(__dirname, "landing/index.html"),
+      },
+    },
+  },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

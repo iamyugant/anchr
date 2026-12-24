@@ -1,6 +1,8 @@
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation, type Location } from 'react-router-dom'
 
 import { DeviceFrame } from '@/prototype/DeviceFrame'
+import { PageStack } from '@/prototype/PageStack'
+import { TabBar } from '@/prototype/TabBar'
 import { PrototypeProvider, usePrototype } from '@/prototype/PrototypeProvider'
 import { ToastProvider } from '@/prototype/ToastProvider'
 import { routes } from '@/lib/routes'
@@ -12,6 +14,7 @@ import {
   WalkthroughScreen,
 } from '@/screens/onboarding/OnboardingScreens'
 import { HomeScreen } from '@/screens/main/HomeScreen'
+import { ActivityScreen, InsightsScreen, PotsScreen } from '@/screens/main/ActivityScreens'
 import {
   CategoriesScreen,
   NotificationsScreen,
@@ -59,22 +62,17 @@ import {
   SilentModeScreen,
 } from '@/screens/security/SecurityScreens'
 
-function AuthGuard({ children }: { children: React.ReactNode }) {
+const publicPaths: string[] = [routes.splash, routes.walkthrough, routes.signIn, routes.passcode]
+
+/** Redirects beside the page stack, so the transition is not torn down by a redirect. */
+function AuthRedirect() {
   const { isAuthenticated } = usePrototype()
-  const location = useLocation()
+  const { pathname } = useLocation()
+  const isPublic = publicPaths.includes(pathname)
 
-  const publicPaths = [routes.splash, routes.walkthrough, routes.signIn, routes.passcode]
-  const isPublic = publicPaths.includes(location.pathname as (typeof publicPaths)[number])
-
-  if (isAuthenticated && isPublic) {
-    return <Navigate to={routes.main} replace />
-  }
-
-  if (!isAuthenticated && !isPublic) {
-    return <Navigate to={routes.splash} replace />
-  }
-
-  return <>{children}</>
+  if (isAuthenticated && isPublic) return <Navigate to={routes.main} replace />
+  if (!isAuthenticated && !isPublic) return <Navigate to={routes.splash} replace />
+  return null
 }
 
 function NotFoundRedirect() {
@@ -82,25 +80,17 @@ function NotFoundRedirect() {
   return <Navigate to={isAuthenticated ? routes.main : routes.splash} replace />
 }
 
-function PageTransition({ children }: { children: React.ReactNode }) {
-  const location = useLocation()
+function renderRoutes(location: Location) {
   return (
-    <div key={location.pathname} className="page-enter h-full">
-      {children}
-    </div>
-  )
-}
-
-export function PrototypeRoutes() {
-  return (
-    <AuthGuard>
-      <PageTransition>
-        <Routes>
+        <Routes location={location}>
         <Route path={routes.splash} element={<SplashScreen />} />
         <Route path={routes.walkthrough} element={<WalkthroughScreen />} />
         <Route path={routes.signIn} element={<SignInScreen />} />
         <Route path={routes.passcode} element={<PasscodeScreen />} />
         <Route path={routes.main} element={<HomeScreen />} />
+        <Route path={routes.activity} element={<ActivityScreen />} />
+        <Route path={routes.insights} element={<InsightsScreen />} />
+        <Route path={routes.pots} element={<PotsScreen />} />
         <Route path={routes.search} element={<SearchScreen />} />
         <Route path={routes.notifications} element={<NotificationsScreen />} />
         <Route path={routes.scan} element={<ScanScreen />} />
@@ -137,8 +127,6 @@ export function PrototypeRoutes() {
         <Route path={routes.silentMode} element={<SilentModeScreen />} />
         <Route path="*" element={<NotFoundRedirect />} />
         </Routes>
-      </PageTransition>
-    </AuthGuard>
   )
 }
 
@@ -147,9 +135,9 @@ export function PrototypeApp() {
     <PrototypeProvider>
       <DeviceFrame>
         <ToastProvider>
-          <div className="relative h-full w-full">
-            <PrototypeRoutes />
-          </div>
+          <AuthRedirect />
+          <PageStack render={renderRoutes} />
+          <TabBar />
         </ToastProvider>
       </DeviceFrame>
     </PrototypeProvider>

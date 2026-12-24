@@ -1,0 +1,179 @@
+import { categoryOf, dayLabel, signedAmount } from '@/lib/money'
+import { useEffect, useRef, useState } from 'react'
+import { ArrowRight, Check, Delete } from 'lucide-react'
+
+import { Row, Sheet } from '@/components/app/ui'
+import { cn } from '@/lib/utils'
+import { usePrototype, type Transaction } from '@/prototype/PrototypeProvider'
+import { formatUSPhoneDisplay } from '@/lib/phone'
+import { ArrowDownLeft, ArrowUpRight, Car, Coffee, Receipt, ShoppingBag, ShoppingCart } from 'lucide-react'
+
+const icons = { Groceries: ShoppingCart, Dining: Coffee, Transport: Car, Bills: Receipt, Shopping: ShoppingBag, Transfers: ArrowUpRight, Income: ArrowDownLeft }
+
+/** Transaction rows that open a detail sheet. */
+export function TransactionList({ items }: { items: Transaction[] }) {
+  const { savedPayments } = usePrototype()
+  const nameOf = (t: Transaction) => savedPayments.find((p) => p.number === t.counterparty)?.label ?? formatUSPhoneDisplay(t.counterparty)
+  const [open, setOpen] = useState<Transaction | null>(null)
+  const [last, setLast] = useState<Transaction | null>(null)
+  if (open && open !== last) setLast(open)
+
+  return (
+    <>
+      {items.map((t) => {
+        const Icon = icons[categoryOf(t)]
+        return (
+          <Row
+            key={t.id}
+            icon={<Icon className="size-[18px]" />}
+            label={nameOf(t)}
+            detail={t.status === 'pending' ? `Requested, ${dayLabel(t)}` : `${categoryOf(t)}, ${dayLabel(t)}`}
+            value={<span className={cn('font-semibold', t.type === 'deposit' ? 'text-pos' : t.type === 'request' ? 'text-ink-2' : 'text-ink')}>{signedAmount(t)}</span>}
+            chevron={false}
+            onClick={() => setOpen(t)}
+          />
+        )
+      })}
+      <Sheet open={!!open} onClose={() => setOpen(null)} title="Transaction">
+        {last && (
+          <>
+            <p className="text-center text-[40px] font-semibold tracking-tight">{signedAmount(last)}</p>
+            <p className="mt-1 text-center text-[15px] text-ink-2">{nameOf(last)}</p>
+            <div className="mt-6 divide-y divide-line overflow-hidden rounded-3xl bg-surface">
+              <Row label="Status" value={last.status === 'pending' ? 'Waiting' : 'Completed'} />
+              <Row label="Date" value={dayLabel(last)} />
+              <Row label="Category" value={categoryOf(last)} />
+              <Row label="Type" value={<span className="capitalize">{last.type}</span>} />
+              {last.note && <Row label="Note" value={<span className="block max-w-[220px] break-words">{last.note}</span>} />}
+            </div>
+          </>
+        )}
+      </Sheet>
+    </>
+  )
+}
+
+export function Keypad({ onKey, decimal = true }: { onKey: (key: string) => void; decimal?: boolean }) {
+  const handler = useRef(onKey)
+  const root = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    handler.current = onKey
+  })
+
+  useEffect(() => {
+    const listen = (e: KeyboardEvent) => {
+      // A page that is animating out, or a text field, keeps the keys to itself.
+      if (root.current?.closest('[data-anim$="out"]')) return
+      if ((e.target as HTMLElement).closest('input, textarea')) return
+      if (/^\d$/.test(e.key) || (decimal && e.key === '.')) handler.current(e.key)
+      else if (e.key === 'Backspace') handler.current('del')
+    }
+    window.addEventListener('keydown', listen)
+    return () => window.removeEventListener('keydown', listen)
+  }, [decimal])
+
+  return (
+    <div ref={root} className="grid grid-cols-3 gap-1">
+      {['1', '2', '3', '4', '5', '6', '7', '8', '9', decimal ? '.' : '', '0', 'del'].map((key) =>
+        key ? (
+          <button key={key} type="button" aria-label={key === 'del' ? 'Delete' : key} onClick={() => onKey(key)} className="flex h-14 items-center justify-center rounded-2xl text-[26px] font-medium transition-[background-color,transform] duration-100 active:scale-95 active:bg-sunken">
+            {key === 'del' ? <Delete className="size-6" /> : key}
+          </button>
+        ) : (
+          <span key="blank" />
+        ),
+      )}
+    </div>
+  )
+}
+
+/** Large amount readout. Each new character rises into place. */
+export function AmountDisplay({ amount, error }: { amount: string; error?: boolean }) {
+  const [whole, decimals] = amount.split('.')
+  const text = `${Number(whole || 0).toLocaleString('en-US')}${decimals !== undefined ? `.${decimals}` : ''}`
+  return (
+    <p aria-live="polite" className={cn('flex justify-center font-semibold tracking-tight transition-colors', text.length > 7 ? 'text-[48px]' : 'text-[68px]', error ? 'shake text-neg' : !amount && 'text-ink-2/50')}>
+      <span className="sr-only">${text}</span>
+      <span aria-hidden>$</span>
+      {[...text].map((char, i) => (
+        <span key={`${i}-${char}`} aria-hidden className="pop inline-block">{char}</span>
+      ))}
+    </p>
+  )
+}
+
+/** Drag the knob to the end to confirm. Enter or Space also confirms. */
+export function SlideToConfirm({ label, onConfirm }: { label: string; onConfirm: () => void }) {
+  const track = useRef<HTMLDivElement>(null)
+  const knob = useRef<HTMLButtonElement>(null)
+  const text = useRef<HTMLSpanElement>(null)
+  const start = useRef<number | null>(null)
+  const [done, setDone] = useState(false)
+
+  const max = () => (track.current?.offsetWidth ?? 0) - 64
+  // Pointer positions are in screen pixels; the phone mock is scaled.
+  const ratio = () => (track.current ? track.current.offsetWidth / track.current.getBoundingClientRect().width : 1)
+
+  const place = (x: number, animate: boolean) => {
+    if (!knob.current || !text.current) return
+    knob.current.style.transition = animate ? 'transform 260ms var(--ease-out)' : 'none'
+    knob.current.style.transform = `translateX(${x}px)`
+    text.current.style.opacity = String(Math.max(0, 1 - x / (max() * 0.6)))
+  }
+
+  const confirm = () => {
+    if (done) return
+    setDone(true)
+    place(max(), true)
+    onConfirm()
+  }
+
+  const release = (clientX: number) => {
+    if (start.current === null) return
+    const x = (clientX - start.current) * ratio()
+    start.current = null
+    if (x > max() * 0.82) confirm()
+    else place(0, true)
+  }
+
+  return (
+    <div ref={track} className="relative h-16 w-full select-none rounded-full bg-brand-deep text-white">
+      <span ref={text} className="absolute inset-0 flex items-center justify-center pl-8 text-[15px] font-semibold">{label}</span>
+      <button
+        ref={knob}
+        type="button"
+        aria-label={label}
+        className="absolute left-1 top-1 flex size-14 touch-none items-center justify-center rounded-full bg-mint text-brand-night"
+        onPointerDown={(e) => {
+          if (done) return
+          start.current = e.clientX
+          e.currentTarget.setPointerCapture(e.pointerId)
+        }}
+        onPointerMove={(e) => start.current !== null && place(Math.min(max(), Math.max(0, (e.clientX - start.current) * ratio())), false)}
+        onPointerUp={(e) => release(e.clientX)}
+        onPointerCancel={(e) => release(e.clientX)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            confirm()
+          }
+        }}
+      >
+        {done ? <Check className="pop size-6" /> : <ArrowRight className="size-6" />}
+      </button>
+    </div>
+  )
+}
+
+export function SuccessMark() {
+  return (
+    <div className="relative flex size-28 items-center justify-center">
+      <span className="seal-ring absolute inset-0 rounded-full bg-mint" />
+      <span className="seal relative flex size-28 items-center justify-center rounded-full bg-brand">
+        <svg viewBox="0 0 48 48" className="size-14" fill="none" stroke="#fff" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <path className="seal-tick" d="M12 25l8 8 16-17" />
+        </svg>
+      </span>
+    </div>
+  )
+}

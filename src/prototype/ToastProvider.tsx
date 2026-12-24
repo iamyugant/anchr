@@ -1,47 +1,37 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
+import { CircleAlert, CircleCheck, Info } from 'lucide-react'
 
-type Toast = { id: number; message: string; type?: 'success' | 'error' | 'info' }
+import { cn } from '@/lib/utils'
 
-type ToastContextValue = {
-  toast: (message: string, type?: Toast['type']) => void
-}
+type Toast = { id: number; message: string; type: 'success' | 'error' | 'info'; leaving?: boolean }
 
-const ToastContext = createContext<ToastContextValue | null>(null)
+const ToastContext = createContext<{ toast: (message: string, type?: Toast['type']) => void } | null>(null)
+
+const icons = { success: CircleCheck, error: CircleAlert, info: Info }
 
 export function ToastProvider({ children }: { children: ReactNode }) {
-  const [toasts, setToasts] = useState<Toast[]>([])
+  const [current, setCurrent] = useState<Toast | null>(null)
 
   const toast = useCallback((message: string, type: Toast['type'] = 'info') => {
     const id = Date.now()
-    setToasts((prev) => [...prev, { id, message, type }])
-    setTimeout(() => setToasts((prev) => prev.filter((t) => t.id !== id)), 2800)
+    setCurrent({ id, message, type })
+    setTimeout(() => setCurrent((t) => (t?.id === id ? { ...t, leaving: true } : t)), 2400)
+    setTimeout(() => setCurrent((t) => (t?.id === id ? null : t)), 2700)
   }, [])
 
   const value = useMemo(() => ({ toast }), [toast])
+  const Icon = current && icons[current.type]
 
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div
-        role="status"
-        aria-live="polite"
-        aria-atomic="true"
-        className="pointer-events-none absolute inset-x-0 top-14 z-[100] flex flex-col items-center gap-2 px-4"
-      >
-        {toasts.map((t) => (
-          <div
-            key={t.id}
-            className={`animate-in fade-in max-w-[320px] rounded-full px-5 py-2.5 text-center text-[14px] font-medium text-white shadow-lg ${
-              t.type === 'error'
-                ? 'bg-red-500'
-                : t.type === 'success'
-                  ? 'bg-[#059669]'
-                  : 'bg-[#1C1917]/90'
-            }`}
-          >
-            {t.message}
+      <div role="status" aria-live="polite" className="pointer-events-none absolute inset-x-0 top-14 z-50 flex justify-center px-4">
+        {current && Icon && (
+          <div key={current.id} className={cn('pop flex max-w-full items-center gap-2 rounded-full bg-ink px-4 py-3 text-[14px] font-medium text-white shadow-lg transition-[opacity,transform] duration-300', current.leaving && '-translate-y-2 opacity-0')}>
+            <Icon className={cn('size-4 shrink-0', current.type === 'error' ? 'text-[#ff9d9d]' : 'text-mint')} />
+            {current.message}
           </div>
-        ))}
+        )}
       </div>
     </ToastContext.Provider>
   )

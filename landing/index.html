@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>anchr: send money, none of it real</title>
+  <meta name="description" content="A mobile banking prototype that runs in your browser.">
+  <link rel="icon" type="image/svg+xml" href="../public/favicon.svg">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@700&family=Instrument+Sans:wght@400;500&display=swap">
+  <link rel="stylesheet" href="./landing.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="container nav">
+    <a class="mark" href="./" aria-label="anchr home">anchr</a>
+    <a class="btn" href="../">Open the prototype</a>
+  </header>
+  <main id="main" class="container">
+    <section class="intro">
+      <h1>Send money. None of it real.</h1>
+      <p class="lead">anchr is a banking app prototype you can use in your browser.</p>
+    </section>
+    <div class="panel"><div class="stack">
+      <figure class="shot"><img src="./screens/send.png" width="812" height="1780" alt="Send screen with 125 dollars entered"></figure>
+      <figure class="shot"><img src="./screens/cards.png" width="812" height="1780" alt="Cards screen showing a balance of 2,400 dollars"></figure>
+      <figure class="shot"><img src="./screens/pin.png" width="812" height="1780" alt="Screen for creating a four digit PIN"></figure>
+    </div></div>
+    <section class="tiles">
+      <article class="tile tile--wide"><div><h2>Pay a phone number</h2><p>Type an amount and a US number.</p></div><div class="frame"><img src="./screens/f-send.png" width="812" height="540" alt="Balance, amount and recipient fields" loading="lazy"></div></article>
+      <article class="tile tile--narrow"><div><h2>Watch it land</h2><p>Each transfer joins your activity.</p></div><div class="frame"><img src="./screens/f-activity.png" width="812" height="540" alt="A transfer, a deposit and a payment" loading="lazy"></div></article>
+      <article class="tile tile--narrow"><div><h2>Keep a card</h2><p>Balance, holder and expiry at a glance.</p></div><div class="frame"><img src="./screens/f-card.png" width="812" height="568" alt="A teal card with a 2,400 dollar balance" loading="lazy"></div></article>
+      <article class="tile tile--wide"><div><h2>Change your PIN</h2><p>Security also has silent mode and sessions.</p></div><div class="frame"><img src="./screens/f-secure.png" width="812" height="600" alt="Security menu" loading="lazy"></div></article>
+    </section>
+  </main>
+  <footer class="container end">
+    <p>No real money moves. What you type stays unencrypted in this browser, so don’t use your real bank PIN.</p>
+    <a href="https://github.com/iamyugant/anchr">Source on GitHub</a>
+  </footer>
+</body>
+</html>
