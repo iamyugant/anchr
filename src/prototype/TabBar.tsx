@@ -38,7 +38,7 @@ export function TabBar() {
 
   return (
     <>
-      <nav aria-label="Main" inert={!active} className={cn('absolute inset-x-3 bottom-5 z-30 rounded-full bg-surface/90 p-1.5 shadow-[0_10px_34px_rgb(6_47_44/0.16)] backdrop-blur-xl transition-transform duration-[380ms] ease-[var(--ease-drawer)]', !active && 'translate-y-[140%]')}>
+      <nav aria-label="Main" inert={!active} className={cn('absolute inset-x-3 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-30 rounded-full material p-1.5 shadow-[0_10px_34px_rgb(6_47_44/0.16)] backdrop-blur-xl transition-transform duration-[380ms] ease-[var(--ease-drawer)]', !active && 'translate-y-[140%]')}>
         <div className="relative grid grid-cols-5">
           <span aria-hidden className="absolute inset-y-0 left-0 w-1/5 rounded-full bg-mint transition-transform duration-300 ease-[var(--ease-out)]" style={{ transform: `translateX(${column * 100}%)` }} />
           {tabs.slice(0, 2).map(tab)}

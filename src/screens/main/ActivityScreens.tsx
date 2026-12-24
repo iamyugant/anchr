@@ -34,7 +34,7 @@ export function ActivityScreen() {
     >
       <label className="flex h-12 items-center gap-2 rounded-2xl bg-surface px-4">
         <Search className="size-4 text-ink-2" aria-hidden />
-        <input aria-label="Search activity" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search name, category or note" className="min-w-0 flex-1 bg-transparent text-[15px] outline-none" />
+        <input type="search" enterKeyHint="search" aria-label="Search activity" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search name, category or note" className="min-w-0 flex-1 bg-transparent text-[16px] outline-none" />
       </label>
       <div className="mt-3">
         <Segmented label="Filter transactions" options={filters} value={filter} onChange={setFilter} />

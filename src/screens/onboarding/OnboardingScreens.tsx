@@ -36,7 +36,7 @@ export function PinPad({ title, subtitle, error, onComplete }: { title: string; 
   }, [error])
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="pin-entry flex h-full flex-col">
       <div className="flex flex-1 flex-col items-center justify-center text-center">
         <h2 className="text-[24px] font-semibold tracking-tight">{title}</h2>
         {subtitle && <p className="mt-2 text-[14px] text-ink-2">{subtitle}</p>}
@@ -73,7 +73,7 @@ export function SplashScreen() {
         <h1 style={{ '--i': 3 } as React.CSSProperties} className="mt-8 text-[40px] font-semibold tracking-tight">anchr</h1>
         <p style={{ '--i': 5 } as React.CSSProperties} className="mt-1 text-[15px] text-white/70">Practice banking. No real money.</p>
       </div>
-      <div className="relative px-4 pb-10">
+      <div className="relative px-4 pb-[max(2.5rem,env(safe-area-inset-bottom))]">
         <Button tone="light" onClick={() => navigate(next)}>Get started</Button>
       </div>
     </div>
@@ -111,12 +111,12 @@ export function WalkthroughScreen() {
       <div ref={scroller} onScroll={(e) => setStep(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))} className="no-scrollbar flex min-h-0 flex-1 snap-x snap-mandatory overflow-x-auto">
         {slides.map(({ title, desc, icon: Icon }, i) => (
           <section key={title} className="flex w-full shrink-0 snap-center flex-col items-center justify-center px-8 text-center">
-            <div className={cn('relative flex size-64 items-center justify-center rounded-[48px] bg-brand-night transition-[transform,opacity] duration-500 ease-[var(--ease-out)]', step === i ? 'scale-100 opacity-100' : 'scale-90 opacity-50')}>
-              <span aria-hidden className="absolute size-44 rounded-full border border-mint/20" />
-              <span aria-hidden className="absolute size-32 rounded-full bg-mint/10" />
+            <div className={cn('relative flex size-64 items-center justify-center rounded-[48px] bg-brand-night transition-[transform,opacity] duration-500 ease-[var(--ease-out)] [@media(max-height:640px)]:size-36 [@media(max-height:480px)]:hidden shrink-0', step === i ? 'scale-100 opacity-100' : 'scale-90 opacity-50')}>
+              <span aria-hidden className="absolute size-44 [@media(max-height:640px)]:size-28 rounded-full border border-mint/20" />
+              <span aria-hidden className="absolute size-32 [@media(max-height:640px)]:size-20 rounded-full bg-mint/10" />
               <Icon className="relative size-16 text-mint" strokeWidth={1.6} />
             </div>
-            <h2 className="mt-10 text-[28px] font-semibold leading-tight tracking-tight">{title}</h2>
+            <h2 className="mt-10 [@media(max-height:640px)]:mt-4 text-[28px] font-semibold leading-tight tracking-tight">{title}</h2>
             <p className="mt-3 max-w-[280px] text-[16px] leading-relaxed text-ink-2">{desc}</p>
           </section>
         ))}
@@ -124,7 +124,7 @@ export function WalkthroughScreen() {
       <div aria-hidden className="flex justify-center gap-2 py-4">
         {slides.map((s, i) => <span key={s.title} className={cn('size-2 rounded-full transition-[transform,background-color] duration-200', i === step ? 'scale-125 bg-brand' : 'bg-ink-2/30')} />)}
       </div>
-      <div className="px-4 pb-8">
+      <div className="px-4 pb-[max(2rem,env(safe-area-inset-bottom))]">
         <Button onClick={next}>{step < slides.length - 1 ? 'Next' : 'Continue'}</Button>
       </div>
     </div>

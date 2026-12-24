@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, Check, Delete } from 'lucide-react'
 
 import { Row, Sheet } from '@/components/app/ui'
+import { haptic } from '@/lib/haptics'
+import { rubberband, spring, tracker } from '@/lib/spring'
 import { cn } from '@/lib/utils'
 import { usePrototype, type Transaction } from '@/prototype/PrototypeProvider'
 import { formatUSPhoneDisplay } from '@/lib/phone'
@@ -73,10 +75,10 @@ export function Keypad({ onKey, decimal = true }: { onKey: (key: string) => void
   }, [decimal])
 
   return (
-    <div ref={root} className="grid grid-cols-3 gap-1">
+    <div ref={root} className="keypad grid grid-cols-3 gap-1">
       {['1', '2', '3', '4', '5', '6', '7', '8', '9', decimal ? '.' : '', '0', 'del'].map((key) =>
         key ? (
-          <button key={key} type="button" aria-label={key === 'del' ? 'Delete' : key} onClick={() => onKey(key)} className="flex h-14 items-center justify-center rounded-2xl text-[26px] font-medium transition-[background-color,transform] duration-100 active:scale-95 active:bg-sunken">
+          <button key={key} type="button" aria-label={key === 'del' ? 'Delete' : key} onClick={() => { haptic(6); onKey(key) }} className="flex h-14 [@media(max-height:640px)]:h-11 items-center justify-center rounded-2xl text-[26px] font-medium transition-[background-color,transform] duration-100 active:scale-95 active:bg-sunken">
             {key === 'del' ? <Delete className="size-6" /> : key}
           </button>
         ) : (
@@ -108,32 +110,43 @@ export function SlideToConfirm({ label, onConfirm }: { label: string; onConfirm:
   const knob = useRef<HTMLButtonElement>(null)
   const text = useRef<HTMLSpanElement>(null)
   const start = useRef<number | null>(null)
+  const at = useRef({ x: 0, velocity: 0, stop: () => {} })
+  const samples = useRef(tracker())
   const [done, setDone] = useState(false)
 
   const max = () => (track.current?.offsetWidth ?? 0) - 64
   // Pointer positions are in screen pixels; the phone mock is scaled.
   const ratio = () => (track.current ? track.current.offsetWidth / track.current.getBoundingClientRect().width : 1)
 
-  const place = (x: number, animate: boolean) => {
+  const place = (x: number, velocity = 0) => {
     if (!knob.current || !text.current) return
-    knob.current.style.transition = animate ? 'transform 260ms var(--ease-out)' : 'none'
+    at.current.x = x
+    at.current.velocity = velocity
     knob.current.style.transform = `translateX(${x}px)`
-    text.current.style.opacity = String(Math.max(0, 1 - x / (max() * 0.6)))
+    text.current.style.opacity = String(Math.min(1, Math.max(0, 1 - x / (max() * 0.6))))
   }
+  const settle = (to: number) => {
+    at.current.stop()
+    at.current.stop = spring({ from: at.current.x, to, velocity: at.current.velocity, damping: 0.85, response: 0.3, onUpdate: place })
+  }
+
+  useEffect(() => () => at.current.stop(), [])
 
   const confirm = () => {
     if (done) return
     setDone(true)
-    place(max(), true)
+    haptic([12, 40, 20])
+    settle(max())
     onConfirm()
   }
 
-  const release = (clientX: number) => {
+  // Money only moves when the knob is really dragged to the end; a flick alone is not enough.
+  const release = () => {
     if (start.current === null) return
-    const x = (clientX - start.current) * ratio()
     start.current = null
-    if (x > max() * 0.82) confirm()
-    else place(0, true)
+    at.current.velocity = samples.current.velocity() * ratio()
+    if (at.current.x > max() * 0.82) confirm()
+    else settle(0)
   }
 
   return (
@@ -146,12 +159,20 @@ export function SlideToConfirm({ label, onConfirm }: { label: string; onConfirm:
         className="absolute left-1 top-1 flex size-14 touch-none items-center justify-center rounded-full bg-mint text-brand-night"
         onPointerDown={(e) => {
           if (done) return
-          start.current = e.clientX
+          // Catch it wherever it is, even while it springs back.
+          at.current.stop()
+          start.current = e.clientX - at.current.x / ratio()
+          samples.current = tracker()
           e.currentTarget.setPointerCapture(e.pointerId)
         }}
-        onPointerMove={(e) => start.current !== null && place(Math.min(max(), Math.max(0, (e.clientX - start.current) * ratio())), false)}
-        onPointerUp={(e) => release(e.clientX)}
-        onPointerCancel={(e) => release(e.clientX)}
+        onPointerMove={(e) => {
+          if (start.current === null) return
+          samples.current.add(e.clientX)
+          const x = (e.clientX - start.current) * ratio()
+          place(x < 0 ? rubberband(x, 120) : x > max() ? max() + rubberband(x - max(), 40) : x)
+        }}
+        onPointerUp={release}
+        onPointerCancel={release}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault()

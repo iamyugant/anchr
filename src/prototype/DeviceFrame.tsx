@@ -1,4 +1,5 @@
 import { AnchorWordmark } from '@/components/fintech/icons/AnchorLogo'
+import { DEVICE_QUERY } from '@/lib/device'
 import { PHONE_HEIGHT, PHONE_WIDTH, usePhoneScale } from '@/prototype/usePhoneScale'
 
 import { useEffect, useState, type ReactNode } from 'react'
@@ -7,18 +8,24 @@ type DeviceFrameProps = {
   children: ReactNode
 }
 
-const isPhone = () => window.matchMedia('(max-width: 500px)').matches
+const onDevice = () => window.matchMedia(DEVICE_QUERY).matches
 
 export function DeviceFrame({ children }: DeviceFrameProps) {
-  const [phone, setPhone] = useState(isPhone)
+  const [device, setDevice] = useState(onDevice)
   useEffect(() => {
-    const query = window.matchMedia('(max-width: 500px)')
-    const sync = () => setPhone(query.matches)
+    const query = window.matchMedia(DEVICE_QUERY)
+    const sync = () => setDevice(query.matches)
     query.addEventListener('change', sync)
     return () => query.removeEventListener('change', sync)
   }, [])
 
-  if (phone) return <div className="app relative h-dvh w-full overflow-clip">{children}</div>
+  // The page behind the app takes its colour, and stops bouncing like a web page.
+  useEffect(() => {
+    document.documentElement.classList.toggle('on-device', device)
+    return () => document.documentElement.classList.remove('on-device')
+  }, [device])
+
+  if (device) return <div className="app device relative mx-auto h-dvh w-full max-w-[560px] overflow-clip">{children}</div>
   return <Framed>{children}</Framed>
 }
 

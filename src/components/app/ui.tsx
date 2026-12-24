@@ -4,6 +4,8 @@ import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 
 import { useCountUp } from '@/components/app/motion'
+import { haptic } from '@/lib/haptics'
+import { project, rubberband, spring, tracker } from '@/lib/spring'
 import { cn } from '@/lib/utils'
 import { formatBalance, usePrototype } from '@/prototype/PrototypeProvider'
 
@@ -32,23 +34,41 @@ type ScreenProps = {
 
 export function Screen({ title, back, action, footer, children, tabbed, className }: ScreenProps) {
   const navigate = useNavigate()
+  const root = useRef<HTMLDivElement>(null)
+  const large = !!title && !back
+  const bar = !!(back || title || action)
+
   return (
-    <div className="flex h-full flex-col">
-      <StatusBar />
-      {(back || action || title) && (
-        <header className="flex h-14 shrink-0 items-center gap-2 px-4">
-          {back && (
-            <button type="button" aria-label="Go back" onClick={() => (typeof back === 'string' ? navigate(back) : navigate(-1))} className="press flex size-10 items-center justify-center rounded-full bg-surface">
-              <ChevronLeft className="size-5" />
-            </button>
-          )}
-          {title && <h1 className={cn('min-w-0 flex-1 truncate font-semibold', back ? 'text-center text-[17px]' : 'px-1 text-[28px] tracking-tight')}>{title}</h1>}
-          {!title && <span className="flex-1" />}
-          {action ?? (back ? <span className="size-10" /> : null)}
-        </header>
-      )}
-      <main className={cn('no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain px-4', tabbed ? 'pb-28' : 'pb-6', className)}>{children}</main>
-      {footer && <div className="shrink-0 px-4 pb-8 pt-3">{footer}</div>}
+    <div ref={root} className="screen relative flex h-full flex-col" data-bar={bar} data-large={large}>
+      <div className="bar absolute inset-x-0 top-0 z-20">
+        <StatusBar />
+        {bar && (
+          <header className="flex h-14 items-center gap-2 px-4">
+            {back && (
+              <button type="button" aria-label="Go back" onClick={() => (typeof back === 'string' ? navigate(back) : navigate(-1))} className="press flex size-10 items-center justify-center rounded-full bg-surface">
+                <ChevronLeft className="size-5" />
+              </button>
+            )}
+            {large ? (
+              <>
+                <span className="size-10" />
+                <p aria-hidden className="small-title min-w-0 flex-1 truncate text-center text-[17px] font-semibold">{title}</p>
+              </>
+            ) : (
+              <h1 className="min-w-0 flex-1 truncate text-center text-[17px] font-semibold">{title}</h1>
+            )}
+            {action ?? <span className="size-10" />}
+          </header>
+        )}
+      </div>
+      <main
+        onScroll={(e) => root.current?.toggleAttribute('data-scrolled', e.currentTarget.scrollTop > (large ? 36 : 4))}
+        className={cn('screen-main no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain px-4', tabbed ? 'pb-[calc(7rem+env(safe-area-inset-bottom))]' : 'pb-[max(1.5rem,env(safe-area-inset-bottom))]', className)}
+      >
+        {large && <h1 className="large-title px-1 pb-3">{title}</h1>}
+        {children}
+      </main>
+      {footer && <div className="shrink-0 px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-3">{footer}</div>}
     </div>
   )
 }
@@ -132,11 +152,22 @@ export function Field({ label, error, ...props }: InputHTMLAttributes<HTMLInputE
   )
 }
 
+const nativeSwitch = typeof HTMLInputElement !== 'undefined' && 'switch' in HTMLInputElement.prototype
+
 export function Toggle({ checked, onChange, label }: { checked: boolean; onChange: () => void; label: string }) {
   return (
-    <button type="button" role="switch" aria-checked={checked} aria-label={label} onClick={onChange} className={cn('relative h-8 w-[52px] shrink-0 rounded-full transition-colors duration-200', checked ? 'bg-brand' : 'bg-sunken')}>
-      <span className={cn('absolute left-1 top-1 size-6 rounded-full bg-white shadow transition-transform duration-200 ease-[var(--ease-out)]', checked && 'translate-x-5')} />
-    </button>
+    <input
+      type="checkbox"
+      role="switch"
+      aria-label={label}
+      checked={checked}
+      onChange={() => {
+        haptic()
+        onChange()
+      }}
+      className={nativeSwitch ? 'native-switch' : 'drawn-switch'}
+      {...(nativeSwitch ? { switch: '' } : {})}
+    />
   )
 }
 
@@ -182,72 +213,123 @@ export function Avatar({ name, className }: { name: string; className?: string }
   return <span aria-hidden className={cn('flex size-10 shrink-0 items-center justify-center rounded-full bg-mint text-[13px] font-semibold text-brand-deep', className)}>{letters}</span>
 }
 
-const SHEET_MS = 320
-
-/** Bottom sheet. Drag it down, flick it, press Escape or tap outside to close. */
+/**
+ * Bottom sheet on a native <dialog>. It follows the finger, can be caught mid-flight,
+ * and lands where the flick was heading.
+ */
 export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
   const [mounted, setMounted] = useState(open)
-  const [shown, setShown] = useState(false)
-  const panel = useRef<HTMLDivElement>(null)
-  const drag = useRef<{ y: number; t: number } | null>(null)
-  const host = useRef<HTMLSpanElement>(null)
   const [root, setRoot] = useState<Element | null>(null)
+  const host = useRef<HTMLSpanElement>(null)
+  const dialog = useRef<HTMLDialogElement>(null)
+  const panel = useRef<HTMLDivElement>(null)
+  const scrim = useRef<HTMLDivElement>(null)
+  const motion = useRef({ y: 0, velocity: 0, stop: () => {} })
+  const drag = useRef<{ start: number; from: number; ratio: number; track: ReturnType<typeof tracker> } | null>(null)
 
   if (open && !mounted) setMounted(true)
-  const visible = open && shown
 
   useEffect(() => setRoot(host.current?.closest('.app') ?? null), [])
 
+  const place = (y: number, velocity = 0) => {
+    const el = panel.current
+    if (!el || !scrim.current) return
+    motion.current.y = y
+    motion.current.velocity = velocity
+    el.style.transform = `translateY(${y}px)`
+    scrim.current.style.opacity = String(Math.min(1, Math.max(0, 1 - y / el.offsetHeight)))
+  }
+  const animate = (to: number, damping = 1, onRest?: () => void) => {
+    motion.current.stop()
+    motion.current.stop = spring({ from: motion.current.y, to, velocity: motion.current.velocity, damping, response: 0.32, onUpdate: place, onRest })
+  }
+
+  // Open the dialog once, and hand focus back when it goes.
   useEffect(() => {
-    if (!mounted || !root) return
-    if (open) {
-      const frame = requestAnimationFrame(() => requestAnimationFrame(() => setShown(true)))
-      const last = document.activeElement as HTMLElement | null
-      panel.current?.focus({ preventScroll: true })
-      return () => {
-        cancelAnimationFrame(frame)
-        last?.focus?.({ preventScroll: true })
+    const el = dialog.current
+    const app = el?.closest('.app')
+    if (!mounted || !el || !app) return
+    const last = document.activeElement as HTMLElement | null
+    const others: HTMLElement[] = []
+    const running = motion.current
+    // On a phone use the browser's modal layer. Inside the desktop mock that would
+    // escape the frame, so keep it in place and make the rest inert instead.
+    if (app.classList.contains('device')) el.showModal()
+    else {
+      el.show()
+      for (const child of app.children) {
+        if (child !== el && child instanceof HTMLElement && !child.inert && child.getAttribute('role') !== 'status') {
+          child.inert = true
+          others.push(child)
+        }
       }
     }
-    const timer = setTimeout(() => {
-      setShown(false)
-      setMounted(false)
-    }, SHEET_MS)
-    return () => clearTimeout(timer)
+    place((panel.current?.offsetHeight ?? 600) + 8)
+    panel.current?.focus({ preventScroll: true })
+    return () => {
+      running.stop()
+      others.forEach((o) => (o.inert = false))
+      el.close()
+      last?.focus?.({ preventScroll: true })
+    }
+  }, [mounted, root])
+
+  useEffect(() => {
+    if (!mounted || !root || !panel.current) return
+    if (open) animate(0)
+    else animate(panel.current.offsetHeight + 8, 1, () => setMounted(false))
+    // animate only reads refs.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, mounted, root])
 
-  const move = (dy: number) => {
-    if (!panel.current) return
-    panel.current.style.transition = 'none'
-    panel.current.style.transform = `translateY(${dy > 0 ? dy : dy / 6}px)`
-  }
-  const release = (clientY: number) => {
-    const start = drag.current
+  const release = () => {
+    const d = drag.current
     drag.current = null
-    if (!start || !panel.current) return
-    const dy = clientY - start.y
-    panel.current.style.transition = ''
-    panel.current.style.transform = ''
-    if (dy > 120 || dy / (performance.now() - start.t) > 0.11 * 4) onClose()
+    if (!d || !panel.current) return
+    const velocity = d.track.velocity() * d.ratio
+    motion.current.velocity = velocity
+    if (motion.current.y + project(velocity) > panel.current.offsetHeight * 0.35) onClose()
+    else animate(0, velocity ? 0.8 : 1)
   }
 
   return (
     <span ref={host} className="contents">
       {mounted && root && createPortal(
-        <div className="absolute inset-0 z-40" onKeyDown={(e) => e.key === 'Escape' && onClose()}>
-          <div onClick={onClose} className={cn('absolute inset-0 bg-brand-night/40 transition-opacity duration-300', visible ? 'opacity-100' : 'opacity-0')} />
-          <div ref={panel} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} className={cn('absolute inset-x-0 bottom-0 max-h-[86%] overflow-y-auto rounded-t-[32px] bg-canvas px-4 pb-8 outline-none transition-transform duration-[320ms] ease-[var(--ease-drawer)]', visible ? 'translate-y-0' : 'translate-y-full')}>
+        <dialog
+          ref={dialog}
+          aria-label={title}
+          className="sheet-dialog"
+          onCancel={(e) => {
+            e.preventDefault()
+            onClose()
+          }}
+          onKeyDown={(e) => e.key === 'Escape' && onClose()}
+        >
+          <div ref={scrim} onClick={onClose} className="absolute inset-0 bg-brand-night/40 opacity-0" />
+          <div ref={panel} tabIndex={-1} style={{ transform: 'translateY(100%)' }} className="sheet-panel absolute inset-x-0 bottom-0 max-h-[86%] overflow-y-auto overscroll-contain rounded-t-[32px] bg-canvas px-4 pb-[max(2rem,env(safe-area-inset-bottom))] outline-none after:absolute after:inset-x-0 after:top-full after:h-24 after:bg-canvas">
             <div
               className="-mx-4 cursor-grab touch-none px-4 pb-3 pt-3"
               onPointerDown={(e) => {
-                drag.current = { y: e.clientY, t: performance.now() }
+                const el = panel.current
+                if (drag.current || !el) return
+                motion.current.stop()
                 e.currentTarget.setPointerCapture(e.pointerId)
+                // The mock phone is scaled, so convert screen pixels to layout pixels.
+                const ratio = el.offsetHeight / el.getBoundingClientRect().height
+                drag.current = { start: e.clientY, from: motion.current.y, ratio, track: tracker() }
+                drag.current.track.add(e.clientY)
               }}
-              onPointerMove={(e) => drag.current && move(e.clientY - drag.current.y)}
-              onPointerUp={(e) => release(e.clientY)}
-              onPointerCancel={(e) => release(e.clientY)}
+              onPointerMove={(e) => {
+                const d = drag.current
+                if (!d || !panel.current) return
+                d.track.add(e.clientY)
+                const y = d.from + (e.clientY - d.start) * d.ratio
+                place(y < 0 ? rubberband(y, panel.current.offsetHeight) : y)
+              }}
+              onPointerUp={release}
+              onPointerCancel={release}
             >
-              <div className="mx-auto h-1 w-10 rounded-full bg-line" />
+              <div className="mx-auto h-1 w-10 rounded-full bg-ink-2/30" />
             </div>
             <div className="mb-4 flex items-center justify-between">
               <h2 className="px-1 text-[20px] font-semibold tracking-tight">{title}</h2>
@@ -255,7 +337,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
             </div>
             {children}
           </div>
-        </div>,
+        </dialog>,
         root,
       )}
     </span>

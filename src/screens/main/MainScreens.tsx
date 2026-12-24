@@ -16,7 +16,7 @@ export function SearchScreen() {
     <Screen back title="Search">
       <label className="flex h-12 items-center gap-2 rounded-2xl bg-surface px-4">
         <Search className="size-4 text-ink-2" aria-hidden />
-        <input autoFocus aria-label="Search services and payments" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search services and payments" className="min-w-0 flex-1 bg-transparent text-[15px] outline-none" />
+        <input type="search" enterKeyHint="search" autoFocus aria-label="Search services and payments" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search services and payments" className="min-w-0 flex-1 bg-transparent text-[16px] outline-none" />
       </label>
       {found.length ? (
         <Group>

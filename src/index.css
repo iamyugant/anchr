@@ -128,13 +128,16 @@
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   background: var(--canvas);
   color: var(--ink);
-  font-family: 'Geist Variable', sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'Geist Variable', sans-serif;
+  font-optical-sizing: auto;
   font-variant-numeric: tabular-nums;
   -webkit-tap-highlight-color: transparent;
+  --status: 48px;
+  touch-action: manipulation;
 }
 
 .press { transition: transform 140ms var(--ease-out), background-color 160ms ease, opacity 160ms ease; }
-.press:active:not(:disabled) { transform: scale(0.97); }
+.press:active:not(:disabled) { transform: scale(0.97); transition-duration: 80ms; }
 .app :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .app .on-dark :focus-visible, .app .on-dark:focus-visible { outline-color: var(--mint); }
 .no-scrollbar { scrollbar-width: none; }
@@ -183,14 +186,68 @@
 .face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .face-back { position: absolute; inset: 0; transform: rotateY(180deg); }
 
-/* On a real phone the app fills the screen and the mock frame goes away. */
-@media (max-width: 500px) {
-  .fake-status { visibility: hidden; height: env(safe-area-inset-top) !important; }
+/* Floating chrome is a material: content scrolls underneath it. */
+.material { background: color-mix(in srgb, var(--surface) 72%, transparent); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); border: 1px solid rgb(255 255 255 / 0.6); }
+.bar::before {
+  content: ''; position: absolute; inset: 0 0 -16px; z-index: -1; opacity: 0; transition: opacity 200ms ease;
+  background: linear-gradient(var(--canvas) 30%, color-mix(in srgb, var(--canvas) 70%, transparent));
+  -webkit-backdrop-filter: blur(16px) saturate(180%); backdrop-filter: blur(16px) saturate(180%);
+  -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent);
 }
+.screen[data-scrolled] .bar::before { opacity: 1; }
+.screen-main { padding-top: var(--status); }
+.screen[data-bar='true'] > .screen-main { padding-top: calc(var(--status) + 56px); }
+/* A large title sits just under the bar's buttons and hands over to the small one. */
+.large-title { font-size: 34px; line-height: 1.1; font-weight: 700; letter-spacing: -0.022em; }
+.screen[data-large='true'] > .screen-main { padding-top: calc(var(--status) + 52px); }
+.small-title { opacity: 0; transform: translateY(6px); transition: opacity 180ms ease, transform 180ms var(--ease-out); }
+.screen[data-scrolled] .small-title { opacity: 1; transform: none; }
+.page-lifted { z-index: 2; box-shadow: -12px 0 32px rgb(6 47 44 / 0.12); }
+
+/* Native dialog, stripped of the browser's box so the sheet can draw itself. */
+.sheet-dialog { position: absolute; inset: 0; z-index: 40; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: inherit; overflow: clip; }
+.sheet-dialog::backdrop { background: transparent; }
+.sheet-dialog:modal { position: fixed; }
+
+.native-switch { accent-color: var(--brand); width: auto; height: 31px; flex-shrink: 0; }
+.drawn-switch { appearance: none; position: relative; width: 52px; height: 32px; flex-shrink: 0; border-radius: 999px; background: var(--sunken); cursor: pointer; transition: background-color 200ms ease; }
+.drawn-switch::after { content: ''; position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 999px; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 0.2); transition: transform 200ms var(--ease-out); }
+.drawn-switch:checked { background: var(--brand); }
+.drawn-switch:checked::after { transform: translateX(20px); }
+input[type='search']::-webkit-search-decoration { -webkit-appearance: none; }
+
+/* On a phone or tablet the app fills the screen and the mock frame goes away. */
+.app.device { --status: max(env(safe-area-inset-top), 8px); color-scheme: light; padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
+.app.device .fake-status { visibility: hidden; height: var(--status) !important; }
+.app.device button, .app.device a, .app.device nav { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.app.device .sheet-dialog:modal { max-width: 560px; margin-inline: auto; left: 0; right: 0; }
+/* A phone on its side: put the keypad beside what it types into. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .app.device .pay-entry { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; column-gap: 16px; }
+  .app.device .pay-entry > .keypad { grid-column: 2; grid-row: 1 / -1; align-self: center; }
+  .app.device .pin-entry { flex-direction: row; align-items: center; gap: 16px; }
+  .app.device .pin-entry > * { flex: 1; min-width: 0; }
+  .app.device .pay-entry input { height: 36px; margin-top: 4px; flex-shrink: 0; }
+  .app.device .pay-entry p[aria-live] { font-size: 48px; line-height: 1.15; }
+  .app.device .sheet-panel { max-height: 100%; }
+}
+html.on-device, html.on-device body { background: #f4f3ee; overscroll-behavior: none; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 @media (prefers-reduced-motion: reduce) {
   .app *, .app *::before, .app *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; }
   .app .flip-inner, .app .press { transition: none; }
+  .app .page[data-anim$='in'] { animation: cross-fade 200ms ease both !important; }
+  .app .page[data-anim$='out'] { visibility: hidden; }
+}
+
+@keyframes cross-fade { from { opacity: 0; } }
+
+@media (prefers-reduced-transparency: reduce) {
+  .app .material, .app .bar::before { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-contrast: more) {
+  .app { --ink-2: #2f3f3a; --line: #8b938f; }
+  .app .material { background: var(--surface); border-color: var(--ink); }
 }
 
 .device-shell {

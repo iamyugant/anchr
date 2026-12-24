@@ -25,7 +25,7 @@ export function BankCard({ card, flipped = false }: { card: Card; flipped?: bool
             <span className="shrink-0">•••• {card.last4}</span>
           </div>
           <div aria-hidden={!card.frozen} className={cn('absolute inset-0 flex items-center justify-center gap-2 rounded-3xl bg-[#dbeeff]/80 text-[15px] font-semibold text-[#12365c] backdrop-blur-[3px] transition-[opacity,transform] duration-300 ease-[var(--ease-out)]', card.frozen ? 'scale-100 opacity-100' : 'pointer-events-none scale-105 opacity-0')}>
-            <Snowflake className="size-5" /> Frozen
+            <span className="flex items-center gap-2 rounded-full bg-white px-4 py-2 shadow-sm"><Snowflake className="size-5" /> Frozen</span>
           </div>
         </div>
         <div className={cn(skin, 'face-back flex flex-col justify-between bg-brand-night')} aria-hidden={!flipped}>

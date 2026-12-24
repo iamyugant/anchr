@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
 import { CircleAlert, CircleCheck, Info } from 'lucide-react'
 
+import { haptic } from '@/lib/haptics'
 import { cn } from '@/lib/utils'
 
 type Toast = { id: number; message: string; type: 'success' | 'error' | 'info'; leaving?: boolean }
@@ -14,6 +15,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   const toast = useCallback((message: string, type: Toast['type'] = 'info') => {
     const id = Date.now()
+    if (type !== 'info') haptic(type === 'error' ? [20, 60, 20] : 12)
     setCurrent({ id, message, type })
     setTimeout(() => setCurrent((t) => (t?.id === id ? { ...t, leaving: true } : t)), 2400)
     setTimeout(() => setCurrent((t) => (t?.id === id ? null : t)), 2700)

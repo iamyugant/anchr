@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { ChevronLeft, Clock, Plus, Trash2, Wallet } from 'lucide-react'
+import { ChevronLeft, Clock, Contact, Plus, Trash2, Wallet } from 'lucide-react'
 
 import { AmountDisplay, Keypad, SlideToConfirm, SuccessMark } from '@/components/app/money'
 import { nextAmount } from '@/lib/money'
@@ -40,6 +40,17 @@ function MoneyFlow({ flow }: { flow: Flow }) {
   const frozen = flow === 'pay' && !!cards[0]?.frozen
   const name = savedPayments.find((p) => p.number === recipient)?.label ?? formatUSPhoneDisplay(recipient)
 
+  // The phone's own contact picker, where the browser offers it (Chrome on Android).
+  const contacts = (navigator as Navigator & { contacts?: { select: (p: string[], o: { multiple: boolean }) => Promise<{ tel?: string[] }[]> } }).contacts
+  const pick = async () => {
+    try {
+      const [person] = await contacts!.select(['tel'], { multiple: false })
+      if (person?.tel?.[0]) setRecipient(formatUSPhoneInput(person.tel[0]))
+    } catch {
+      toast('Could not open contacts', 'error')
+    }
+  }
+
   const submit = () => {
     setTimeout(() => {
       const tx = flow === 'request'
@@ -75,7 +86,8 @@ function MoneyFlow({ flow }: { flow: Flow }) {
     return (
       <Screen back title={copy[flow].title}>
         <form onSubmit={next} className="space-y-3">
-          <Field label="Recipient phone number" type="tel" inputMode="tel" autoComplete="tel" value={recipient} onChange={(e) => setRecipient(formatUSPhoneInput(e.target.value))} placeholder={US_PHONE_PLACEHOLDER} />
+          <Field label="Recipient phone number" type="tel" inputMode="tel" autoComplete="tel" value={recipient} onChange={(e) => setRecipient(formatUSPhoneInput(e.target.value))} placeholder={US_PHONE_PLACEHOLDER} enterKeyHint="next" />
+          {contacts && <Button tone="quiet" onClick={pick}><Contact className="size-4" /> Choose from contacts</Button>}
           <Button type="submit" disabled={!isValidUSPhone(recipient)}>Continue</Button>
         </form>
         {savedPayments.length > 0 && (
@@ -100,7 +112,7 @@ function MoneyFlow({ flow }: { flow: Flow }) {
 
   return (
     <Screen>
-      <div className="pop flex h-full flex-col">
+      <div className="pay-entry pop flex h-full flex-col">
         <div className="flex items-center gap-3 py-2">
           <IconButton label="Change recipient" onClick={() => setStep('who')}>
             <ChevronLeft className="size-5" />
@@ -117,7 +129,7 @@ function MoneyFlow({ flow }: { flow: Flow }) {
           <p className={tooMuch || frozen ? 'mt-1 text-[14px] font-medium text-neg' : 'mt-1 text-[14px] text-ink-2'}>
             {frozen ? 'Your card is frozen' : tooMuch ? 'Insufficient balance' : `Balance ${formatBalance(balance)}`}
           </p>
-          <input aria-label="Note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={60} placeholder="Add a note" className="mt-5 h-11 w-60 rounded-full bg-surface px-4 text-center text-[14px] outline-none" />
+          <input aria-label="Note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={60} placeholder="Add a note" className="mt-5 h-11 w-60 rounded-full bg-surface px-4 text-center text-[16px] outline-none" />
         </div>
 
         <Keypad onKey={(k) => setAmount((a) => nextAmount(a, k))} />

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Award, Car, Copy, Home, Plus, Users } from 'lucide-react'
+import { Award, Car, Copy, Home, Plus, Share, Users } from 'lucide-react'
 
 import { Button, EmptyState, Field, Group, IconButton, Row, Screen } from '@/components/app/ui'
 import { routes } from '@/lib/routes'
@@ -124,18 +124,23 @@ export function InviteScreen() {
   const { toast } = useToast()
   const link = 'https://anchr.app/invite/ABC123'
 
-  const copy = async () => {
+  const canShare = typeof navigator.share === 'function'
+
+  // The system share sheet where there is one, the clipboard otherwise.
+  const share = async () => {
     try {
-      await navigator.clipboard.writeText(link)
+      if (canShare) await navigator.share({ title: 'anchr', text: 'Try anchr', url: link })
+      else await navigator.clipboard.writeText(link)
       inviteFriend()
-      toast('Link copied, 100 coins added', 'success')
-    } catch {
-      toast('Could not copy the link', 'error')
+      toast(canShare ? 'Shared, 100 coins added' : 'Link copied, 100 coins added', 'success')
+    } catch (error) {
+      // Closing the share sheet is not an error.
+      if ((error as Error).name !== 'AbortError') toast('Could not share the link', 'error')
     }
   }
 
   return (
-    <Screen back={routes.main} title="Invite friends" footer={<Button onClick={copy}><Copy className="size-4" /> Copy link</Button>}>
+    <Screen back={routes.main} title="Invite friends" footer={<Button onClick={share}>{canShare ? <><Share className="size-4" /> Share link</> : <><Copy className="size-4" /> Copy link</>}</Button>}>
       <div className="flex flex-col items-center rounded-[32px] bg-surface px-6 py-10 text-center">
         <span className="flex size-20 items-center justify-center rounded-full bg-mint text-brand-deep"><Users className="size-9" /></span>
         <p className="mt-5 text-[20px] font-semibold tracking-tight">Share your link, earn coins</p>
