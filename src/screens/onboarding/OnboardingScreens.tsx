@@ -120,7 +120,7 @@ export function SplashScreen() {
       <ScreenFooter className="border-none bg-transparent">
         <PrimaryButton
           fullWidth
-          className="bg-white text-[#0F766E] hover:bg-white/90"
+          className="bg-white text-[#0F766E] hover:bg-white/90 active:bg-[#F0FDFA]"
         >
           Get Started
         </PrimaryButton>
@@ -164,7 +164,7 @@ export function WalkthroughScreen() {
         <div className="flex gap-3">
           {step > 0 && (
             <PrimaryButton
-              className="flex-1 bg-[#f2f4f5] text-[#090a0a] hover:bg-[#e5e8ea]"
+              className="flex-1 bg-[#f2f4f5] text-[#090a0a] hover:bg-[#e5e8ea] active:bg-[#e5e8ea]"
               onClick={() => setStep(step - 1)}
             >
               Back
