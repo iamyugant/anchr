@@ -232,7 +232,7 @@ export function SignInScreen() {
         </label>
 
         <p className="mt-4 text-[13px] leading-relaxed text-[#979c9e]">
-          We&apos;ll verify this number with a one-time code. Standard SMS rates may apply.
+          This is a demo. No verification code is sent.
         </p>
       </ScreenBody>
       <ScreenFooter>

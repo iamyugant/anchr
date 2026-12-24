@@ -56,7 +56,7 @@ export function AddCardScreen() {
   const { addCard } = usePrototype()
   const { toast } = useToast()
   const [number, setNumber] = useState('')
-  const [holder, setHolder] = useState('JAMSHID TASHPULATOV')
+  const [holder, setHolder] = useState('JORDAN REYES')
 
   return (
     <ScreenShell variant="fixed" header={<NavHeader title="Add card" backTo={routes.cards} />}>

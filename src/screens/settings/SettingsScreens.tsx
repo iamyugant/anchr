@@ -34,9 +34,9 @@ export function AccountScreen() {
     <ScreenShell header={<NavHeader title="Account" />}>
       <div className="flex flex-col items-center px-8 py-10">
         <div className="flex size-24 items-center justify-center rounded-full bg-[#0F766E] text-[32px] font-bold text-white">
-          JT
+          JR
         </div>
-        <h2 className="mt-4 text-[22px] font-bold">Jamshid Tashpulatov</h2>
+        <h2 className="mt-4 text-[22px] font-bold">Jordan Reyes</h2>
         <p className="text-[#78716C]">{phone || '+1 (555) 123-4567'}</p>
       </div>
       <ListRow label="Edit profile" onClick={() => toast('Profile editor coming soon', 'info')} />
@@ -62,7 +62,7 @@ export function QRScreen() {
         <div className="flex size-52 items-center justify-center rounded-3xl border-2 border-[#0F766E] bg-white shadow-sm">
           <QrCode className="size-36 text-[#1C1917]" strokeWidth={1} />
         </div>
-        <p className="mt-6 text-center text-[15px] text-[#78716C]">Scan to pay Jamshid Tashpulatov</p>
+        <p className="mt-6 text-center text-[15px] text-[#78716C]">Scan to pay Jordan Reyes</p>
       </div>
     </ScreenShell>
   )

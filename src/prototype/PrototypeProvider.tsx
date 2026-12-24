@@ -88,7 +88,7 @@ const defaultState: PrototypeState = {
     {
       id: '1',
       last4: '4782',
-      holder: 'JAMSHID TASHPULATOV',
+      holder: 'JORDAN REYES',
       expires: '09/28',
       balance: 2400,
     },
