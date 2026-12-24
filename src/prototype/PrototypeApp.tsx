@@ -1,3 +1,6 @@
+import { AffordScreen, BudgetsScreen, ScheduledScreen, SplitScreen } from '@/screens/money/MoneyScreens'
+import { Automations } from '@/prototype/Automations'
+import { readRequest } from '@/lib/link'
 import { Navigate, Route, Routes, useLocation, type Location } from 'react-router-dom'
 
 import { DeviceFrame } from '@/prototype/DeviceFrame'
@@ -64,14 +67,25 @@ import {
 
 const publicPaths: string[] = [routes.splash, routes.walkthrough, routes.signIn, routes.passcode]
 
+const LINK_KEY = 'anchr-link'
+
 /** Redirects beside the page stack, so the transition is not torn down by a redirect. */
 function AuthRedirect() {
   const { isAuthenticated } = usePrototype()
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
   const isPublic = publicPaths.includes(pathname)
 
-  if (isAuthenticated && isPublic) return <Navigate to={routes.main} replace />
-  if (!isAuthenticated && !isPublic) return <Navigate to={routes.splash} replace />
+  if (isAuthenticated && isPublic) {
+    // A request link opened before signing in carries on afterwards.
+    const link = sessionStorage.getItem(LINK_KEY)
+    if (link) return <Navigate to={link} replace />
+    return <Navigate to={routes.main} replace />
+  }
+  if (isAuthenticated && pathname === routes.send) sessionStorage.removeItem(LINK_KEY)
+  if (!isAuthenticated && !isPublic) {
+    if (pathname === routes.send && readRequest(search)) sessionStorage.setItem(LINK_KEY, pathname + search)
+    return <Navigate to={routes.splash} replace />
+  }
   return null
 }
 
@@ -91,6 +105,10 @@ function renderRoutes(location: Location) {
         <Route path={routes.activity} element={<ActivityScreen />} />
         <Route path={routes.insights} element={<InsightsScreen />} />
         <Route path={routes.pots} element={<PotsScreen />} />
+        <Route path={routes.split} element={<SplitScreen />} />
+        <Route path={routes.scheduled} element={<ScheduledScreen />} />
+        <Route path={routes.budgets} element={<BudgetsScreen />} />
+        <Route path={routes.afford} element={<AffordScreen />} />
         <Route path={routes.search} element={<SearchScreen />} />
         <Route path={routes.notifications} element={<NotificationsScreen />} />
         <Route path={routes.scan} element={<ScanScreen />} />
@@ -136,6 +154,7 @@ export function PrototypeApp() {
       <DeviceFrame>
         <ToastProvider>
           <AuthRedirect />
+          <Automations />
           <PageStack render={renderRoutes} />
           <TabBar />
         </ToastProvider>

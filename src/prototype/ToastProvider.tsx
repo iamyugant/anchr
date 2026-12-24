@@ -29,8 +29,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div role="status" aria-live="polite" className="pointer-events-none absolute inset-x-0 top-14 z-50 flex justify-center px-4">
         {current && Icon && (
-          <div key={current.id} className={cn('pop flex max-w-full items-center gap-2 rounded-full bg-ink px-4 py-3 text-[14px] font-medium text-white shadow-lg transition-[opacity,transform] duration-300', current.leaving && '-translate-y-2 opacity-0')}>
-            <Icon className={cn('size-4 shrink-0', current.type === 'error' ? 'text-[#ff9d9d]' : 'text-mint')} />
+          <div key={current.id} className={cn('pop flex max-w-full items-center gap-2 rounded-full bg-ink px-4 py-3 text-[14px] font-medium text-canvas shadow-lg transition-[opacity,transform] duration-300', current.leaving && '-translate-y-2 opacity-0')}>
+            <Icon className={cn('size-4 shrink-0', current.type === 'error' ? 'text-neg' : 'text-pos')} />
             {current.message}
           </div>
         )}

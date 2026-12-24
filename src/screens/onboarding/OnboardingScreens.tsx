@@ -1,7 +1,8 @@
+import { checkPasskey } from '@/lib/passkey'
 import { useBackState } from '@/lib/back'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { ArrowUpRight, Lock, Snowflake } from 'lucide-react'
+import { ArrowUpRight, Lock, Snowflake, Fingerprint } from 'lucide-react'
 
 import { AnchorLogo } from '@/components/fintech/icons/AnchorLogo'
 import { usePageActive } from '@/components/app/motion'
@@ -158,7 +159,7 @@ export function SignInScreen() {
 
 export function PasscodeScreen() {
   const navigate = useNavigate()
-  const { verifyPin, signIn, setPin, hasAccount } = usePrototype()
+  const { verifyPin, signIn, setPin, hasAccount, passkey } = usePrototype()
   const { toast } = useToast()
   const phone = (useLocation().state as { phone?: string } | null)?.phone ?? ''
   const [signup] = useState(!hasAccount)
@@ -171,6 +172,17 @@ export function PasscodeScreen() {
   const fail = (message: string) => {
     setError(message)
     setTimeout(() => setError(''), 1400)
+  }
+
+  const unlock = async () => {
+    try {
+      if (!(await checkPasskey(passkey!))) return
+      signIn(phone)
+      toast('Welcome back', 'success')
+      navigate(routes.main)
+    } catch {
+      fail('Device unlock failed. Enter your PIN.')
+    }
   }
 
   const complete = (pin: string) => {
@@ -201,6 +213,9 @@ export function PasscodeScreen() {
         error={error}
         onComplete={complete}
       />
+      {!signup && passkey && (
+        <Button tone="quiet" className="mt-3" onClick={() => void unlock()}><Fingerprint className="size-5" /> Use Face ID or fingerprint</Button>
+      )}
     </Screen>
   )
 }

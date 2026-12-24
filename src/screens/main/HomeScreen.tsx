@@ -1,6 +1,8 @@
+import { safeToSpend, shortDay } from '@/lib/finance'
+import { HeldBanner } from '@/components/app/HeldNotice'
 import { useEffect, useState, type CSSProperties } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowDownLeft, ArrowUpRight, Bell, Car, Clock, Eye, EyeOff, Gift, Home, Plus, Receipt, Search } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, Bell, CalendarClock, Car, Clock, Scale, Users, Eye, EyeOff, Gift, Home, Plus, Receipt, Search } from 'lucide-react'
 
 import { TransactionList } from '@/components/app/money'
 import { Avatar, Balance, Group, IconButton, Row, Screen } from '@/components/app/ui'
@@ -20,7 +22,9 @@ let entered = false
 
 export function HomeScreen() {
   const navigate = useNavigate()
-  const { name, balance, hideBalance, toggleHideBalance, transactions, pendingRequests, savedPayments, goals, cards, cars, bonuses } = usePrototype()
+  const state = usePrototype()
+  const { holds, scheduled, cancelHold } = state
+  const { name, balance, hideBalance, toggleHideBalance, transactions, pendingRequests, savedPayments, goals, cards, cars, bonuses } = state
   const [animate] = useState(() => !entered)
   useEffect(() => {
     entered = true
@@ -52,6 +56,9 @@ export function HomeScreen() {
             </button>
           </div>
           <Balance value={balance} className="relative mt-1 text-[44px] font-semibold leading-none tracking-tight" />
+          <button type="button" onClick={() => navigate(routes.scheduled)} className="press relative mt-2 rounded-full bg-white/[0.12] px-3 py-1.5 text-[13px] font-medium">
+            Safe to spend <span className={hideBalance ? 'blur-[6px]' : undefined}>{formatBalance(safeToSpend(state))}</span>
+          </button>
           <div className="relative mt-6 grid grid-cols-4">
             {actions.map(({ label, path, icon: Icon }) => (
               <button key={label} type="button" onClick={() => navigate(path)} className="press flex flex-col items-center gap-2 text-[13px] font-medium">
@@ -66,6 +73,25 @@ export function HomeScreen() {
             ))}
           </div>
         </section>
+
+        {holds.map((hold) => (
+          <HeldBanner key={hold.id} hold={hold} name={savedPayments.find((p) => p.number === hold.recipient)?.label ?? formatUSPhoneDisplay(hold.recipient)} onCancel={() => cancelHold(hold.id)} />
+        ))}
+
+        <div style={at(2)} className="mt-3 grid grid-cols-2 gap-3">
+          <button type="button" onClick={() => navigate(routes.split)} className="press flex items-center gap-2.5 rounded-3xl bg-surface p-4 text-left text-[14px] font-semibold"><Users className="size-5 text-brand" /> Split a bill</button>
+          <button type="button" onClick={() => navigate(routes.afford)} className="press flex items-center gap-2.5 rounded-3xl bg-surface p-4 text-left text-[14px] font-semibold"><Scale className="size-5 text-brand" /> Can I afford it?</button>
+        </div>
+
+        {scheduled.length > 0 && (
+          <div style={at(2)}>
+            <Group title="Upcoming" action={<More onClick={() => navigate(routes.scheduled)} label="See all" />}>
+              {[...scheduled].sort((a, b) => a.next.localeCompare(b.next)).slice(0, 2).map((item) => (
+                <Row key={item.id} icon={<CalendarClock className="size-[18px]" />} label={item.name} detail={shortDay(item.next)} value={formatBalance(item.amount)} onClick={() => navigate(routes.scheduled)} chevron={false} />
+              ))}
+            </Group>
+          </div>
+        )}
 
         <div style={at(2)}>
           <Group title="Activity" action={<More onClick={() => navigate(routes.activity)} label="See all" />}>

@@ -15,6 +15,7 @@ export default {
         line: "color-mix(in srgb, var(--line) calc(<alpha-value> * 100%), transparent)",
         brand: { DEFAULT: "color-mix(in srgb, var(--brand) calc(<alpha-value> * 100%), transparent)", deep: "color-mix(in srgb, var(--brand-deep) calc(<alpha-value> * 100%), transparent)", night: "color-mix(in srgb, var(--brand-night) calc(<alpha-value> * 100%), transparent)" },
         mint: "color-mix(in srgb, var(--mint) calc(<alpha-value> * 100%), transparent)",
+        warn: "color-mix(in srgb, var(--warn) calc(<alpha-value> * 100%), transparent)",
         pos: "color-mix(in srgb, var(--pos) calc(<alpha-value> * 100%), transparent)",
         neg: "color-mix(in srgb, var(--neg) calc(<alpha-value> * 100%), transparent)",
         border: "hsl(var(--border))",

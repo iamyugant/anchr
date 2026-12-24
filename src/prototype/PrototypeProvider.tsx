@@ -1,3 +1,4 @@
+import { available, cardBlock, inDays, isoDay, nextDate, round } from '@/lib/finance'
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react'
 
 export type Category = 'Groceries' | 'Dining' | 'Transport' | 'Bills' | 'Shopping' | 'Transfers' | 'Income'
@@ -17,7 +18,23 @@ export type Transaction = {
 export type PendingRequest = { id: string; from: string; amount: number; status: string }
 export type Goal = { id: string; name: string; saved: number; target: number }
 
-type PrototypeState = {
+export type Scheduled = { id: string; name: string; amount: number; every: 'week' | 'month'; next: string }
+export type Hold = { id: string; amount: number; recipient: string; type: 'payment' | 'transfer'; note?: string; releaseAt: number }
+export type SendResult = { status: 'sent'; tx: Transaction } | { status: 'held'; hold: Hold } | null
+
+export type PrototypeState = {
+  theme: 'system' | 'light' | 'dark'
+  scheduled: Scheduled[]
+  budgets: Partial<Record<Category, number>>
+  /** Pot that collects spare change, if any. */
+  roundUpGoal: string | null
+  cardLimit: number | null
+  onlinePayments: boolean
+  /** Sends of this much or more wait before they leave. */
+  anchorOver: number | null
+  anchorSeconds: number
+  holds: Hold[]
+  passkey: string | null
   hasSeenWalkthrough: boolean
   hasAccount: boolean
   isAuthenticated: boolean
@@ -55,7 +72,15 @@ type PrototypeActions = {
   addCard: (card: Omit<PrototypeState['cards'][0], 'id' | 'balance'>) => void
   toggleFreeze: (id: string) => void
   setCardHolder: (id: string, holder: string) => void
-  sendMoney: (amount: number, recipient: string, type: 'payment' | 'transfer', note?: string) => Transaction | null
+  sendMoney: (amount: number, recipient: string, type: 'payment' | 'transfer', note?: string) => SendResult
+  setPreference: <K extends Preference>(key: K, value: PrototypeState[K]) => void
+  setBudget: (category: Category, amount: number | null) => void
+  addScheduled: (item: Omit<Scheduled, 'id'>) => void
+  removeScheduled: (id: string) => void
+  /** Pays what has fallen due; returns what went out. `early` pays one item before its date. */
+  runScheduled: (early?: string) => Transaction[]
+  releaseHolds: () => Transaction[]
+  cancelHold: (id: string) => void
   requestMoney: (amount: number, recipient: string, note?: string) => Transaction
   acceptPending: (id: string) => void
   declinePending: (id: string) => void
@@ -66,6 +91,8 @@ type PrototypeActions = {
   inviteFriend: () => void
 }
 
+type Preference = 'theme' | 'roundUpGoal' | 'cardLimit' | 'onlinePayments' | 'anchorOver' | 'anchorSeconds' | 'passkey'
+
 const STORAGE_KEY = 'anchr-prototype'
 
 const seed = (
@@ -73,11 +100,29 @@ const seed = (
   type: Transaction['type'],
   amount: number,
   counterparty: string,
-  date: string,
+  daysAgo: number,
   category: Category,
-): Transaction => ({ id, type, amount, counterparty, date, category, status: 'completed' })
+): Transaction => {
+  const now = new Date()
+  // Kept inside this month, so budgets have something to show on a fresh start.
+  const at = new Date(Math.max(new Date(now.getFullYear(), now.getMonth(), 1, 12).getTime(), now.getTime() - daysAgo * 86_400_000))
+  return { id, type, amount, counterparty, date: at.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }), at: at.toISOString(), category, status: 'completed' }
+}
 
 const defaultState: PrototypeState = {
+  theme: 'system',
+  scheduled: [
+    { id: 's1', name: 'Verizon', amount: 89.99, every: 'month', next: inDays(3) },
+    { id: 's2', name: 'Rent', amount: 950, every: 'month', next: inDays(9) },
+  ],
+  budgets: { Groceries: 300, Dining: 60, Shopping: 150 },
+  roundUpGoal: null,
+  cardLimit: null,
+  onlinePayments: true,
+  anchorOver: 500,
+  anchorSeconds: 60,
+  holds: [],
+  passkey: null,
   hasSeenWalkthrough: false,
   hasAccount: false,
   isAuthenticated: false,
@@ -108,12 +153,12 @@ const defaultState: PrototypeState = {
     { id: '2', device: 'MacBook Safari', location: '192.168.1.42, San Francisco, CA', active: false, time: '09:35' },
   ],
   transactions: [
-    seed('t1', 'deposit', 3200, 'Direct deposit', 'Mar 1', 'Income'),
-    seed('t2', 'payment', 45.99, 'Whole Foods', 'Feb 28', 'Groceries'),
-    seed('t3', 'payment', 18.5, 'Blue Bottle Coffee', 'Feb 27', 'Dining'),
-    seed('t4', 'payment', 62.4, 'Shell', 'Feb 26', 'Transport'),
-    seed('t5', 'payment', 89.99, 'Verizon', 'Feb 24', 'Bills'),
-    seed('t6', 'payment', 134.2, 'Target', 'Feb 22', 'Shopping'),
+    seed('t1', 'deposit', 3200, 'Direct deposit', 1, 'Income'),
+    seed('t2', 'payment', 45.99, 'Whole Foods', 2, 'Groceries'),
+    seed('t3', 'payment', 18.5, 'Blue Bottle Coffee', 3, 'Dining'),
+    seed('t4', 'payment', 62.4, 'Shell', 4, 'Transport'),
+    seed('t5', 'payment', 89.99, 'Verizon', 6, 'Bills'),
+    seed('t6', 'payment', 134.2, 'Target', 8, 'Shopping'),
   ],
   pendingRequests: [
     { id: '1', from: 'Alex K.', amount: 150, status: 'Waiting' },
@@ -135,13 +180,26 @@ function loadState(): PrototypeState {
   return defaultState
 }
 
-const round = (n: number) => Math.round(n * 100) / 100
-
 const withBalance = (s: PrototypeState, balance: number): PrototypeState => ({
   ...s,
   balance: round(balance),
   cards: s.cards.map((c) => ({ ...c, balance: round(balance) })),
 })
+
+/** Takes money out, records it, and drops any spare change into the chosen pot. */
+function spend(s: PrototypeState, tx: Transaction): PrototypeState {
+  const paid = withBalance(s, s.balance - tx.amount)
+  const change = round(Math.ceil(tx.amount) - tx.amount)
+  const pot = change > 0 && change <= available(paid) ? s.goals.find((g) => g.id === s.roundUpGoal) : undefined
+  return {
+    ...(pot ? withBalance(paid, paid.balance - change) : paid),
+    goals: pot ? s.goals.map((g) => (g.id === pot.id ? { ...g, saved: round(g.saved + change) } : g)) : s.goals,
+    transactions: [tx, ...s.transactions],
+  }
+}
+
+let serial = 0
+const newId = () => `${Date.now()}-${serial++}`
 
 const PrototypeContext = createContext<(PrototypeState & PrototypeActions) | null>(null)
 
@@ -164,7 +222,7 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
   const actions = useMemo<PrototypeActions>(() => {
     const newTx = (t: Omit<Transaction, 'id' | 'date' | 'at'>): Transaction => ({
       ...t,
-      id: String(Date.now()),
+      id: newId(),
       date: 'Today',
       at: new Date().toISOString(),
     })
@@ -192,11 +250,49 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
       toggleFreeze: (id) =>
         update((s) => ({ ...s, cards: s.cards.map((c) => (c.id === id ? { ...c, frozen: !c.frozen } : c)) })),
       sendMoney: (amount, recipient, type, note) => {
-        if (!(amount > 0) || amount > ref.current.balance) return null
+        const now = ref.current
+        if (!(amount > 0) || amount > available(now)) return null
+        if (now.anchorOver !== null && amount >= now.anchorOver) {
+          const hold: Hold = { id: newId(), amount, recipient, type, note, releaseAt: Date.now() + now.anchorSeconds * 1000 }
+          update((s) => ({ ...s, holds: [...s.holds, hold] }))
+          return { status: 'held', hold }
+        }
         const tx = newTx({ type, amount, counterparty: recipient, note, status: 'completed', category: type === 'payment' ? 'Bills' : 'Transfers' })
-        update((s) => ({ ...withBalance(s, s.balance - amount), transactions: [tx, ...s.transactions] }))
-        return tx
+        update((s) => spend(s, tx))
+        return { status: 'sent', tx }
       },
+      releaseHolds: () => {
+        const due = ref.current.holds.filter((h) => h.releaseAt <= Date.now())
+        return due.map((h) => {
+          const tx = newTx({ type: h.type, amount: h.amount, counterparty: h.recipient, note: h.note, status: 'completed', category: h.type === 'payment' ? 'Bills' : 'Transfers' })
+          update((s) => spend({ ...s, holds: s.holds.filter((x) => x.id !== h.id) }, tx))
+          return tx
+        })
+      },
+      cancelHold: (id) => update((s) => ({ ...s, holds: s.holds.filter((h) => h.id !== id) })),
+      runScheduled: (early) => {
+        const paid: Transaction[] = []
+        const today = isoDay()
+        for (const { id } of ref.current.scheduled) {
+          for (;;) {
+            const item = ref.current.scheduled.find((x) => x.id === id)!
+            const due = item.next <= today || (early === id && !paid.some((t) => t.counterparty === item.name))
+            // Left overdue when the money or the card cannot cover it.
+            if (!due || item.amount > available(ref.current) || cardBlock(ref.current, item.amount)) break
+            const tx = newTx({ type: 'payment', amount: item.amount, counterparty: item.name, note: 'Scheduled', status: 'completed', category: 'Bills' })
+            update((s) => ({
+              ...spend(s, tx),
+              scheduled: s.scheduled.map((x) => (x.id === id ? { ...x, next: nextDate(x.next, x.every) } : x)),
+            }))
+            paid.push(tx)
+          }
+        }
+        return paid
+      },
+      addScheduled: (item) => update((s) => ({ ...s, scheduled: [...s.scheduled, { ...item, id: newId() }] })),
+      removeScheduled: (id) => update((s) => ({ ...s, scheduled: s.scheduled.filter((x) => x.id !== id) })),
+      setBudget: (category, amount) => update((s) => ({ ...s, budgets: { ...s.budgets, [category]: amount ?? undefined } })),
+      setPreference: (key, value) => update((s) => ({ ...s, [key]: value })),
       requestMoney: (amount, recipient, note) => {
         const tx = newTx({ type: 'request', amount, counterparty: recipient, note, status: 'pending', category: 'Transfers' })
         update((s) => ({ ...s, transactions: [tx, ...s.transactions] }))
@@ -205,13 +301,9 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
       // A pending request is someone asking you for money, so accepting it pays them.
       acceptPending: (id) => {
         const req = ref.current.pendingRequests.find((p) => p.id === id)
-        if (!req || req.amount > ref.current.balance) return
+        if (!req || req.amount > available(ref.current)) return
         const tx = newTx({ type: 'transfer', amount: req.amount, counterparty: req.from, status: 'completed', category: 'Transfers' })
-        update((s) => ({
-          ...withBalance(s, s.balance - req.amount),
-          pendingRequests: s.pendingRequests.filter((p) => p.id !== id),
-          transactions: [tx, ...s.transactions],
-        }))
+        update((s) => spend({ ...s, pendingRequests: s.pendingRequests.filter((p) => p.id !== id) }, tx))
       },
       declinePending: (id) =>
         update((s) => ({ ...s, pendingRequests: s.pendingRequests.filter((p) => p.id !== id) })),
@@ -219,7 +311,7 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
         update((s) => ({ ...s, goals: [...s.goals, { id: String(Date.now()), name, target, saved: 0 }] })),
       moveToGoal: (id, amount) => {
         const goal = ref.current.goals.find((g) => g.id === id)
-        if (!goal || !amount || amount > ref.current.balance || -amount > goal.saved) return false
+        if (!goal || !amount || amount > available(ref.current) || -amount > goal.saved) return false
         update((s) => ({
           ...withBalance(s, s.balance - amount),
           goals: s.goals.map((g) => (g.id === id ? { ...g, saved: round(g.saved + amount) } : g)),
@@ -242,5 +334,5 @@ export function usePrototype() {
 }
 
 export function formatBalance(amount: number) {
-  return `$${amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+  return `${amount < 0 ? '-' : ''}$${Math.abs(amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 }

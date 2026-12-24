@@ -1,4 +1,4 @@
-import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Award, Bell, Car, ChartNoAxesColumn, CircleDollarSign, Clock, CreditCard, Globe, HelpCircle, Home, Info, PiggyBank, QrCode, Receipt, ScanLine, Settings, Shield, User, UserPlus, type LucideIcon } from 'lucide-react'
+import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Award, Bell, CalendarClock, Car, Gauge, Scale, Users, ChartNoAxesColumn, CircleDollarSign, Clock, CreditCard, Globe, HelpCircle, Home, Info, PiggyBank, QrCode, Receipt, ScanLine, Settings, Shield, User, UserPlus, type LucideIcon } from 'lucide-react'
 
 import { routes } from '@/lib/routes'
 
@@ -15,6 +15,10 @@ const sections: { title: string; items: AppNavItem[] }[] = [
       { label: 'Pending', path: routes.pending, icon: Clock, keywords: ['waiting', 'accept'] },
       { label: 'Saved', path: routes.savedPayments, icon: CircleDollarSign, keywords: ['saved payments', 'biller'] },
       { label: 'Pots', path: routes.pots, icon: PiggyBank, keywords: ['savings', 'goal'] },
+      { label: 'Split', path: routes.split, icon: Users, keywords: ['split bill', 'share'] },
+      { label: 'Scheduled', path: routes.scheduled, icon: CalendarClock, keywords: ['recurring', 'rent'] },
+      { label: 'Budgets', path: routes.budgets, icon: Gauge, keywords: ['limit'] },
+      { label: 'Afford?', path: routes.afford, icon: Scale, keywords: ['can i afford', 'safe to spend'] },
       { label: 'Insights', path: routes.insights, icon: ChartNoAxesColumn, keywords: ['spending', 'budget'] },
     ],
   },

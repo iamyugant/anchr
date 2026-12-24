@@ -1,6 +1,8 @@
+import { toCsv } from '@/lib/finance'
+import { downloadText } from '@/lib/download'
 import { useState, type CSSProperties, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ChartNoAxesColumn, PiggyBank, Plus, Search } from 'lucide-react'
+import { ChartNoAxesColumn, Check, Download, PiggyBank, Plus, Search } from 'lucide-react'
 
 import { useMounted } from '@/components/app/motion'
 import { AmountDisplay, Keypad, TransactionList } from '@/components/app/money'
@@ -18,6 +20,9 @@ export function ActivityScreen() {
   const { transactions, savedPayments } = usePrototype()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<(typeof filters)[number]>('All')
+
+  const exportCsv = () =>
+    downloadText('anchr-statement.csv', toCsv(transactions, (t) => savedPayments.find((p) => p.number === t.counterparty)?.label ?? t.counterparty), 'text/csv')
 
   const q = query.trim().toLowerCase()
   const shown = transactions.filter(
@@ -37,6 +42,7 @@ export function ActivityScreen() {
         <Search className="size-4 text-ink-2" aria-hidden />
         <input type="search" enterKeyHint="search" aria-label="Search activity" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search name, category or note" className="min-w-0 flex-1 bg-transparent text-[16px] outline-none" />
       </label>
+      <button type="button" onClick={exportCsv} className="press mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-full bg-sunken text-[13px] font-semibold"><Download className="size-4" /> Download statement</button>
       <div className="mt-3">
         <Segmented label="Filter transactions" options={filters} value={filter} onChange={setFilter} />
       </div>
@@ -54,6 +60,7 @@ export function ActivityScreen() {
 }
 
 export function InsightsScreen() {
+  const navigate = useNavigate()
   const { transactions } = usePrototype()
   const mounted = useMounted()
   const spent = transactions.filter((t) => t.type === 'payment' || t.type === 'transfer')
@@ -71,6 +78,7 @@ export function InsightsScreen() {
             <p className="text-[14px] text-white/70">Spent across {spent.length} transactions</p>
             <Balance value={total} className="mt-1 text-[40px] font-semibold tracking-tight" />
           </div>
+          <Button tone="quiet" className="mt-4" onClick={() => navigate(routes.budgets)}>Set monthly budgets</Button>
           <Group title="By category">
             <ul className="space-y-4 p-4">
               {byCategory.map(([category, amount], i) => (
@@ -96,7 +104,7 @@ export function InsightsScreen() {
 }
 
 export function PotsScreen() {
-  const { goals, balance, addGoal, moveToGoal } = usePrototype()
+  const { goals, balance, addGoal, moveToGoal, roundUpGoal, setPreference } = usePrototype()
   const { toast } = useToast()
   const mounted = useMounted()
   const [active, setActive, closePot] = useBackState<string>('pot')
@@ -154,6 +162,18 @@ export function PotsScreen() {
           </button>
         ))}
       </div>
+
+      {goals.length > 0 && (
+        <Group title="Round-ups">
+          <p className="px-4 pt-3 text-[13px] text-ink-2">Each payment rounds up to the next dollar. The change goes to a pot.</p>
+          {[{ id: null, name: 'Off' }, ...goals].map((g) => (
+            <button key={g.id ?? 'off'} type="button" aria-pressed={roundUpGoal === g.id} aria-label={g.id ? `Round up into ${g.name}` : 'Round-ups off'} onClick={() => setPreference('roundUpGoal', g.id)} className="flex min-h-12 w-full items-center justify-between gap-3 px-4 py-2 text-left text-[15px] font-medium active:bg-sunken">
+              <span className="min-w-0 truncate">{g.name}</span>
+              {roundUpGoal === g.id && <Check className="pop size-5 text-brand" />}
+            </button>
+          ))}
+        </Group>
+      )}
 
       <Sheet open={!!goal} onClose={closePot} title={last?.name ?? 'Pot'}>
         <Segmented label="Direction" options={['Add', 'Take out'] as const} value={mode} onChange={setMode} />

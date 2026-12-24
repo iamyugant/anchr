@@ -1,3 +1,4 @@
+import { monthCardSpend } from '@/lib/finance'
 import { useBack } from '@/lib/back'
 import { useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
@@ -5,11 +6,13 @@ import { CreditCard, Eye, EyeOff, List, Pencil, Plus, Receipt, Snowflake } from 
 
 import { BankCard } from '@/components/app/BankCard'
 import { TransactionList } from '@/components/app/money'
-import { Button, EmptyState, Field, Group, IconButton, Row, Screen, Toggle } from '@/components/app/ui'
+import { Button, EmptyState, Field, Group, IconButton, Row, Screen, Segmented, Toggle } from '@/components/app/ui'
 import { cn } from '@/lib/utils'
 import { routes } from '@/lib/routes'
 import { formatBalance, usePrototype } from '@/prototype/PrototypeProvider'
 import { useToast } from '@/prototype/ToastProvider'
+
+const limits = ['Off', '$500', '$1,000', '$2,500'] as const
 
 export function CardsScreen() {
   const navigate = useNavigate()
@@ -17,6 +20,8 @@ export function CardsScreen() {
   const { toast } = useToast()
   const [index, setIndex] = useState(0)
   const [revealed, setRevealed] = useState<string | null>(null)
+  const { onlinePayments, cardLimit, setPreference } = usePrototype()
+  const limitLabel = limits.find((l) => Number(l.replace(/\D/g, '')) === cardLimit) ?? 'Off'
   const card = cards[Math.min(index, cards.length - 1)]
 
   return (
@@ -74,6 +79,23 @@ export function CardsScreen() {
                   toast(card.frozen ? 'Card unfrozen' : 'Card frozen', 'success')
                 }}
               />
+            </div>
+          </Group>
+
+          <Group title="Limits">
+            <div className="flex items-center justify-between gap-3 px-4 py-3">
+              <span>
+                <span className="block text-[15px] font-medium">Online payments</span>
+                <span className="block text-[13px] text-ink-2">Turn off to stop bill payments</span>
+              </span>
+              <Toggle label="Online payments" checked={onlinePayments} onChange={() => setPreference('onlinePayments', !onlinePayments)} />
+            </div>
+            <div className="px-4 py-3">
+              <p className="mb-2 flex justify-between text-[15px] font-medium">
+                <span>Monthly limit</span>
+                <span className="text-[13px] text-ink-2">{formatBalance(monthCardSpend(transactions))} used</span>
+              </p>
+              <Segmented label="Monthly card limit" options={limits} value={limitLabel} onChange={(v) => setPreference('cardLimit', v === 'Off' ? null : Number(v.replace(/\D/g, '')))} />
             </div>
           </Group>
 
