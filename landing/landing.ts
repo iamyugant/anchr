@@ -37,6 +37,13 @@ if (slider) {
   const knob = slider.querySelector('button')!
   const text = slider.querySelector<HTMLElement>('.slider-text')!
   const status = slider.parentElement!.querySelector('.demo-status')!
+  const ask = slider.parentElement!.querySelector<HTMLElement>('[data-ask]')!
+  let moved = false
+  let origin = 0
+  const asking = (on: boolean) => {
+    ask.hidden = !on
+    slider.hidden = on
+  }
   const at = { x: 0, velocity: 0, stop: () => {} }
   let samples = tracker()
   let start: number | null = null
@@ -76,19 +83,40 @@ if (slider) {
     if (sent) return
     at.stop()
     start = e.clientX - at.x
+    moved = false
+    origin = e.clientX
     samples = tracker()
     knob.setPointerCapture(e.pointerId)
   })
   knob.addEventListener('pointermove', (e) => {
     if (start === null) return
     samples.add(e.clientX)
+    if (Math.abs(e.clientX - origin) > 8) moved = true
     const x = e.clientX - start
     place(x < 0 ? rubberband(x, 120) : x > max() ? max() + rubberband(x - max(), 40) : x)
   })
   knob.addEventListener('pointerup', release)
   knob.addEventListener('pointercancel', release)
-  // A click from the keyboard has no pointer behind it.
-  knob.addEventListener('click', (e) => e.detail === 0 && send())
+  // As in the app: a tap or a screen reader asks first, the keyboard confirms directly.
+  knob.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return
+    e.preventDefault()
+    send()
+  })
+  knob.addEventListener('click', (e) => {
+    if (sent || (moved && e.detail !== 0)) return
+    asking(true)
+    ask.querySelector('button')!.focus({ preventScroll: true })
+  })
+  ask.querySelector('[data-ask-no]')!.addEventListener('click', () => {
+    asking(false)
+    knob.focus({ preventScroll: true })
+  })
+  ask.querySelector('[data-ask-yes]')!.addEventListener('click', () => {
+    asking(false)
+    send()
+    knob.focus({ preventScroll: true })
+  })
 }
 
 // Anchor hold, with the wait cut to ten seconds.

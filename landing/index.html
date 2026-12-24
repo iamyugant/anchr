@@ -29,7 +29,7 @@
     <section class="part" aria-labelledby="think">
       <h2 id="think">It thinks before you spend.</h2>
       <div class="tiles">
-      <article class="tile tile--wide"><div><h3>Anchor hold</h3><p>Large sends wait a minute, so you can still cancel.</p></div><div class="frame demo">
+      <article class="tile tile--wide"><div><h3>Anchor hold</h3><p>Large sends and requests you pay wait a minute, so you can cancel.</p></div><div class="frame demo">
         <p class="amount">$600</p>
         <div class="hold" data-hold>
           <button class="btn" type="button" data-hold-send>Send the demo $600</button>
@@ -53,13 +53,17 @@
     <section class="part" aria-labelledby="basics">
       <h2 id="basics">And the everyday things.</h2>
     <div class="tiles">
-      <article class="tile tile--wide"><div><h3>Slide to send</h3><p>Let go early and it springs back.</p></div><div class="frame demo">
+      <article class="tile tile--wide"><div><h3>Slide to send</h3><p>Or tap it and confirm. Let go early and it springs back.</p></div><div class="frame demo">
         <p class="amount">$125</p>
         <div class="slider" data-slider>
           <span class="slider-text">Slide to send</span>
           <button class="slider-knob" type="button" aria-label="Send the demo 125 dollars">
             <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </button>
+        </div>
+        <div class="ask" role="group" aria-label="Send the demo 125 dollars" data-ask hidden>
+          <button class="btn btn--quiet" type="button" data-ask-no>Not yet</button>
+          <button class="btn" type="button" data-ask-yes>Send now</button>
         </div>
         <p class="demo-status" role="status"></p>
       </div></article>
