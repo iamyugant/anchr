@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>anchr: send money, none of it real</title>
-  <meta name="description" content="A mobile banking prototype that runs in your browser.">
+  <meta name="description" content="A mobile banking prototype that shows what is safe to spend and holds large sends so you can cancel.">
   <link rel="icon" type="image/svg+xml" href="../public/favicon.svg">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@700&family=Instrument+Sans:wght@400;500&display=swap">
@@ -23,11 +23,37 @@
     </section>
     <div class="panel rise"><div class="stack">
       <figure class="shot rise"><img src="./screens/send.png" width="812" height="1780" alt="Send screen with 125 dollars entered"></figure>
-      <figure class="shot rise"><img src="./screens/home.png" width="812" height="1780" alt="Home screen with balance, activity and savings pots"></figure>
+      <figure class="shot rise"><img src="./screens/home.png" width="812" height="1780" alt="Home screen with balance, safe to spend and upcoming payments"></figure>
       <figure class="shot rise"><img src="./screens/cards.png" width="812" height="1780" alt="Cards screen with a freeze switch"></figure>
     </div></div>
-    <section class="tiles">
-      <article class="tile tile--wide"><div><h2>Slide to send</h2><p>Let go early and it springs back.</p></div><div class="frame demo">
+    <section class="part" aria-labelledby="think">
+      <h2 id="think">It thinks before you spend.</h2>
+      <div class="tiles">
+      <article class="tile tile--wide"><div><h3>Anchor hold</h3><p>Large sends wait a minute, so you can still cancel.</p></div><div class="frame demo">
+        <p class="amount">$600</p>
+        <div class="hold" data-hold>
+          <button class="btn" type="button" data-hold-send>Send the demo $600</button>
+          <div class="hold-wait" data-hold-wait hidden>
+            <span class="hold-bar" aria-hidden="true"><span data-hold-bar></span></span>
+            <span class="num" data-hold-left></span>
+            <button class="btn btn--quiet" type="button" data-hold-cancel>Cancel send</button>
+          </div>
+        </div>
+        <p class="demo-status" role="status" data-hold-status></p>
+      </div></article>
+      <article class="tile tile--narrow"><div><h3>Safe to spend</h3><p>Your balance, minus what is already due.</p></div><div class="frame"><img src="./screens/f-home.png" width="812" height="580" alt="Balance of 2,400 dollars with 1,360 dollars safe to spend" loading="lazy"></div></article>
+      <article class="tile tile--narrow"><div><h3>Split a bill</h3><p>Pick people and each gets a request.</p></div><div class="frame"><img src="./screens/f-split.png" width="812" height="580" alt="A bill split between two people, 40 dollars each" loading="lazy"></div></article>
+      <article class="tile tile--wide"><div><h3>Can I afford it?</h3><p>Try a price against $2,400 with $1,040 due.</p></div><div class="frame demo">
+        <p class="amount num" data-price>$300</p>
+        <input class="range" type="range" min="20" max="3000" step="20" value="300" aria-label="Price to try" data-range>
+        <p class="verdict" role="status"><strong data-verdict>Yes</strong> <span data-why>Your scheduled payments stay covered.</span></p>
+      </div></article>
+      </div>
+    </section>
+    <section class="part" aria-labelledby="basics">
+      <h2 id="basics">And the everyday things.</h2>
+    <div class="tiles">
+      <article class="tile tile--wide"><div><h3>Slide to send</h3><p>Let go early and it springs back.</p></div><div class="frame demo">
         <p class="amount">$125</p>
         <div class="slider" data-slider>
           <span class="slider-text">Slide to send</span>
@@ -37,19 +63,30 @@
         </div>
         <p class="demo-status" role="status"></p>
       </div></article>
-      <article class="tile tile--narrow"><div><h2>Freeze your card</h2><p>Frozen cards can’t pay bills.</p></div><div class="frame demo">
+      <article class="tile tile--narrow"><div><h3>Freeze your card</h3><p>Frozen cards can’t pay bills.</p></div><div class="frame demo">
         <div class="card" data-card>
           <span class="card-brand">VISA</span>
           <span class="card-balance num">$2,400.00</span>
           <span class="card-foot"><span>JORDAN REYES</span><span class="num">•••• 4782</span></span>
           <span class="frost" aria-hidden="true"><span>Frozen</span></span>
         </div>
-        <label class="freeze">Freeze card <input type="checkbox" role="switch" data-freeze></label>
+        <label class="switch">Freeze card <input type="checkbox" role="switch" data-freeze></label>
       </div></article>
-      <article class="tile tile--narrow"><div><h2>Watch it land</h2><p>Each transfer joins your activity.</p></div><div class="frame"><img src="./screens/f-activity.png" width="812" height="540" alt="A transfer and a deposit in the activity list" loading="lazy"></div></article>
-      <article class="tile tile--wide"><div><h2>See where it went</h2><p>Spending, grouped by category.</p></div><div class="frame"><img src="./screens/f-insights.png" width="812" height="580" alt="Total spent with a bar for each category" loading="lazy"></div></article>
-      <article class="tile tile--wide"><div><h2>Put money aside</h2><p>Save toward something in pots.</p></div><div class="frame"><img src="./screens/f-pots.png" width="812" height="580" alt="Two savings pots with progress bars" loading="lazy"></div></article>
-      <article class="tile tile--narrow"><div><h2>Keep it on your phone</h2><p>Open it there, then add it to your home screen.</p></div><div class="frame"><img src="./screens/f-home.png" width="812" height="580" alt="Balance with send, request and pay buttons" loading="lazy"></div></article>
+      <article class="tile tile--narrow"><div><h3>Watch it land</h3><p>Each transfer joins your activity.</p></div><div class="frame"><img src="./screens/f-activity.png" width="812" height="540" alt="A transfer and a deposit in the activity list" loading="lazy"></div></article>
+      <article class="tile tile--wide"><div><h3>See where it went</h3><p>Spending, grouped by category.</p></div><div class="frame"><img src="./screens/f-insights.png" width="812" height="580" alt="Total spent with a bar for each category" loading="lazy"></div></article>
+      <article class="tile tile--wide"><div><h3>Put money aside</h3><p>Save toward something in pots.</p></div><div class="frame"><img src="./screens/f-pots.png" width="812" height="580" alt="Two savings pots with progress bars" loading="lazy"></div></article>
+      <article class="tile tile--narrow"><div><h3>Schedule the rent</h3><p>Bills go out on their date, weekly or monthly.</p></div><div class="frame"><img src="./screens/f-scheduled.png" width="812" height="580" alt="Two scheduled payments with their next dates" loading="lazy"></div></article>
+      <article class="tile tile--wide"><div><h3>Set a budget</h3><p>Each category warns you as you get close.</p></div><div class="frame"><img src="./screens/f-budgets.png" width="812" height="580" alt="Monthly budgets with a bar for each category" loading="lazy"></div></article>
+      <article class="tile tile--narrow"><div><h3>Lights off</h3><p>Follows your phone, or pick for yourself.</p></div><div class="frame">
+        <div class="swap" data-swap>
+          <img src="./screens/f-light.png" width="812" height="580" alt="The activity list in light and dark" loading="lazy">
+          <img class="swap-dark" src="./screens/f-dark.png" width="812" height="580" alt="" loading="lazy">
+        </div>
+      </div><label class="switch swap-switch">Dark mode <input type="checkbox" role="switch" data-dark></label></article>
+      <article class="tile tile--full"><div><h3>Take it with you</h3><p>Scan to open it on your phone, then add it to your home screen. It works offline after that.</p></div>
+        <a class="qr" href="../"><img src="./screens/qr.svg" width="180" height="180" alt="QR code that opens the prototype" loading="lazy"></a></article>
+    </div>
+      <p class="also">Also: spare change rounds up into savings, card limits, a downloadable statement, Face ID or fingerprint unlock, and real QR codes.</p>
     </section>
   </main>
   <footer class="container end">

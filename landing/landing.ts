@@ -90,3 +90,69 @@ if (slider) {
   // A click from the keyboard has no pointer behind it.
   knob.addEventListener('click', (e) => e.detail === 0 && send())
 }
+
+// Anchor hold, with the wait cut to ten seconds.
+const hold = document.querySelector('[data-hold]')
+if (hold) {
+  const send = hold.querySelector<HTMLButtonElement>('[data-hold-send]')!
+  const wait = hold.querySelector<HTMLElement>('[data-hold-wait]')!
+  const bar = hold.querySelector<HTMLElement>('[data-hold-bar]')!
+  const left = hold.querySelector<HTMLElement>('[data-hold-left]')!
+  const status = document.querySelector('[data-hold-status]')!
+  let timer = 0
+  let draining: Animation | undefined
+
+  const finish = (message: string) => {
+    clearInterval(timer)
+    draining?.cancel()
+    wait.hidden = true
+    send.hidden = false
+    send.focus({ preventScroll: true })
+    status.textContent = message
+  }
+  send.addEventListener('click', () => {
+    const until = Date.now() + 10_000
+    const tick = () => {
+      const seconds = Math.ceil((until - Date.now()) / 1000)
+      if (seconds <= 0) return finish('Sent. No real money moved.')
+      left.textContent = `Leaves in ${seconds} seconds`
+    }
+    send.hidden = true
+    wait.hidden = false
+    status.textContent = ''
+    if (!still) draining = bar.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: 10_000, fill: 'forwards' })
+    tick()
+    timer = window.setInterval(tick, 250)
+    wait.querySelector('button')!.focus({ preventScroll: true })
+  })
+  wait.querySelector('button')!.addEventListener('click', () => finish('Cancelled. The money stayed put.'))
+}
+
+// Can I afford it, with the same rules as the app.
+const range = document.querySelector<HTMLInputElement>('[data-range]')
+range?.addEventListener('input', () => {
+  const [balance, due] = [2400, 1039.99]
+  const safe = balance - due
+  const price = Number(range.value)
+  const after = safe - price
+  const [word, why, tone] =
+    price > balance
+      ? ['Not yet', 'It is more than your balance.', 'neg']
+      : after < 0
+        ? ['Risky', 'It eats into payments due this month.', 'neg']
+        : after < safe * 0.2
+          ? ['Tight', 'It leaves little for the rest of the month.', 'warn']
+          : ['Yes', 'Your scheduled payments stay covered.', 'ok']
+  document.querySelector('[data-price]')!.textContent = `$${price.toLocaleString('en-US')}`
+  const verdict = document.querySelector('[data-verdict]')!
+  // Only speak when the answer changes, so a screen reader is not flooded.
+  if (verdict.textContent === word) return
+  verdict.textContent = word
+  document.querySelector('[data-why]')!.textContent = why
+  verdict.parentElement!.dataset.tone = tone
+})
+
+// Dark mode preview.
+document.querySelector<HTMLInputElement>('[data-dark]')?.addEventListener('change', (e) => {
+  document.querySelector('[data-swap]')?.toggleAttribute('data-on', (e.target as HTMLInputElement).checked)
+})
